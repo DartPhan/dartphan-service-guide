@@ -1,0 +1,3669 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>d.artphan — Hồ sơ Dịch vụ & Khung đầu tư</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20,400,0,0&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #fafafa;
+            --surface: #ffffff;
+            --surface-muted: #f4f4f5;
+            --text: #09090b;
+            --text-secondary: #52525b;
+            --text-muted: #71717a;
+            --border: #e4e4e7;
+            --border-strong: #d4d4d8;
+            --blue: #2563eb;
+            --blue-soft: #eff6ff;
+            --blue-border: #bfdbfe;
+            --green: #16a34a;
+            --green-soft: #f0fdf4;
+            --green-border: #bbf7d0;
+            --amber: #d97706;
+            --amber-soft: #fffbeb;
+            --red: #dc2626;
+            --red-soft: #fef2f2;
+            --ease: cubic-bezier(0.22, 1, 0.36, 1);
+            --shadow-sm: 0 1px 2px rgba(9, 9, 11, 0.04);
+            --shadow-md: 0 12px 28px -6px rgba(9, 9, 11, 0.08);
+            --shadow-lg: 0 22px 48px -12px rgba(9, 9, 11, 0.14);
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.55;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body.locked {
+            overflow: hidden;
+        }
+
+        .nums {
+            font-variant-numeric: tabular-nums;
+        }
+
+        .ms {
+            font-family: 'Material Symbols Rounded';
+            font-weight: normal;
+            font-style: normal;
+            font-size: 18px;
+            line-height: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            vertical-align: middle;
+            user-select: none;
+        }
+
+        /* ==================== EDIT MODE BAR & CONTROLS ==================== */
+        .edit-banner {
+            background: #09090b;
+            color: #fff;
+            font-size: 12.5px;
+            padding: 9px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            position: sticky;
+            top: 0;
+            z-index: 45;
+        }
+
+        .edit-banner-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .edit-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #22c55e;
+            box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.25);
+        }
+
+        .edit-banner-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-eb {
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            background: rgba(255, 255, 255, 0.08);
+            color: #fff;
+            padding: 5px 12px;
+            border-radius: 7px;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: background 0.2s;
+        }
+
+        .btn-eb:hover {
+            background: rgba(255, 255, 255, 0.18);
+        }
+
+        .edit-only {
+            display: none !important;
+        }
+
+        body.is-editing .edit-only {
+            display: inline-flex !important;
+        }
+
+        .card-edit-tools {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            z-index: 5;
+            gap: 5px;
+        }
+
+        .mini-icon-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 7px;
+            border: 1px solid var(--border-strong);
+            background: rgba(255, 255, 255, 0.94);
+            color: var(--text);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow-sm);
+            transition: all 0.18s;
+        }
+
+        .mini-icon-btn:hover {
+            background: var(--text);
+            color: #fff;
+            border-color: var(--text);
+        }
+
+        .mini-icon-btn.del:hover {
+            background: var(--red);
+            border-color: var(--red);
+            color: #fff;
+        }
+
+        .btn-add-inline {
+            border: 1px dashed var(--border-strong);
+            background: var(--surface);
+            color: var(--text-secondary);
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.2s;
+        }
+
+        .btn-add-inline:hover {
+            border-color: var(--text);
+            color: var(--text);
+            background: var(--surface-muted);
+        }
+
+        /* ==================== MODALS (PIN, EDIT, CONTACT) ==================== */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(9, 9, 11, 0.5);
+            backdrop-filter: blur(6px);
+            z-index: 80;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-backdrop.contact-layer {
+            z-index: 95;
+        }
+
+        .modal-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            width: 100%;
+            max-width: 480px;
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+            animation: modalIn 0.22s var(--ease);
+        }
+
+        .modal-card.pin-card {
+            max-width: 360px;
+            text-align: center;
+            padding: 32px 28px;
+        }
+
+        .modal-card.contact-card {
+            max-width: 450px;
+        }
+
+        @keyframes modalIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px) scale(0.97);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .modal-head {
+            padding: 18px 22px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-head h3 {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .modal-body {
+            padding: 20px 22px;
+            max-height: 75vh;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .modal-foot {
+            padding: 14px 22px;
+            border-top: 1px solid var(--border);
+            background: var(--bg);
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+        }
+
+        .pin-input {
+            width: 100%;
+            text-align: center;
+            font-size: 24px;
+            letter-spacing: 0.4em;
+            padding: 12px;
+            border: 1px solid var(--border-strong);
+            border-radius: 10px;
+            margin: 16px 0;
+            outline: none;
+            font-weight: 700;
+        }
+
+        .pin-input:focus {
+            border-color: var(--text);
+        }
+
+        /* Contact Modal */
+        .cm-context-box {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .cm-context-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .cm-context-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .cm-context-text {
+            font-size: 12.5px;
+            color: var(--text);
+            font-weight: 500;
+            line-height: 1.5;
+            white-space: pre-line;
+            max-height: 120px;
+            overflow-y: auto;
+        }
+
+        .btn-copy-mini {
+            flex-shrink: 0;
+            border: 1px solid var(--border-strong);
+            background: var(--surface);
+            color: var(--text);
+            border-radius: 8px;
+            padding: 5px 10px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            transition: all 0.18s;
+        }
+
+        .btn-copy-mini:hover {
+            background: var(--text);
+            color: #fff;
+            border-color: var(--text);
+        }
+
+        .channel-list {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .channel-row {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 8px 10px 8px 12px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+            transition: all 0.2s var(--ease);
+        }
+
+        .channel-row:hover {
+            border-color: var(--text);
+            background: var(--bg);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .channel-main {
+            flex: 1;
+            min-width: 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: inherit;
+            text-decoration: none;
+            padding: 4px 0;
+        }
+
+        .channel-icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            background: var(--surface-muted);
+            color: var(--text);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.2s;
+        }
+
+        .channel-row:hover .channel-icon {
+            background: var(--text);
+            color: #fff;
+        }
+
+        .channel-name {
+            font-size: 13.5px;
+            font-weight: 600;
+            line-height: 1.25;
+        }
+
+        .channel-sub {
+            font-size: 12px;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 220px;
+        }
+
+        .channel-actions {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+
+        .channel-act-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            border: 1px solid transparent;
+            background: transparent;
+            color: var(--text-muted);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.18s;
+        }
+
+        .channel-act-btn:hover {
+            background: var(--surface-muted);
+            border-color: var(--border-strong);
+            color: var(--text);
+        }
+
+        .cm-brief-bridge {
+            border-top: 1px solid var(--border);
+            padding-top: 12px;
+            margin-top: 2px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 12.5px;
+            color: var(--text-secondary);
+        }
+
+        .cm-brief-link {
+            border: none;
+            background: none;
+            color: var(--text);
+            font-weight: 600;
+            font-size: 12.5px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 0;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        /* ==================== FLOATING CHIP INFO TOOLTIP ==================== */
+        .floating-tip {
+            position: fixed;
+            z-index: 140;
+            max-width: 270px;
+            background: #09090b;
+            color: #fafafa;
+            border-radius: 10px;
+            padding: 10px 12px;
+            font-size: 12px;
+            line-height: 1.45;
+            box-shadow: 0 12px 30px rgba(9, 9, 11, 0.28);
+            pointer-events: none;
+            opacity: 0;
+            transform: translateY(4px);
+            transition: opacity 0.16s var(--ease), transform 0.16s var(--ease);
+        }
+
+        .floating-tip.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .ft-title {
+            font-weight: 700;
+            font-size: 12.5px;
+            color: #fff;
+            margin-bottom: 2px;
+        }
+
+        .ft-price {
+            font-size: 11.5px;
+            color: #93c5fd;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .ft-desc {
+            color: #d4d4d8;
+            font-size: 11.5px;
+        }
+
+        /* ==================== STANDARD TOAST NOTIFICATION ==================== */
+        .toast-container {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 150;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-width: 360px;
+            width: calc(100vw - 32px);
+            pointer-events: none;
+        }
+
+        .toast {
+            pointer-events: auto;
+            position: relative;
+            overflow: hidden;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px 14px 16px;
+            box-shadow: 0 14px 36px -6px rgba(9, 9, 11, 0.18);
+            display: flex;
+            align-items: flex-start;
+            gap: 11px;
+            transform: translateX(24px);
+            opacity: 0;
+            transition: transform 0.28s var(--ease), opacity 0.28s var(--ease);
+        }
+
+        .toast.show {
+            transform: translateX(0);
+            opacity: 1;
+        }
+
+        .toast-icon {
+            flex-shrink: 0;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 1px;
+        }
+
+        .toast-icon .ms {
+            font-size: 16px;
+        }
+
+        .toast.success .toast-icon {
+            background: var(--green-soft);
+            color: var(--green);
+        }
+
+        .toast.error .toast-icon {
+            background: var(--red-soft);
+            color: var(--red);
+        }
+
+        .toast.info .toast-icon {
+            background: var(--blue-soft);
+            color: var(--blue);
+        }
+
+        .toast.warning .toast-icon {
+            background: var(--amber-soft);
+            color: var(--amber);
+        }
+
+        .toast-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .toast-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .toast-msg {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 2px;
+            line-height: 1.4;
+        }
+
+        .toast-close {
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 2px;
+            border-radius: 5px;
+            display: inline-flex;
+        }
+
+        .toast-close:hover {
+            background: var(--surface-muted);
+            color: var(--text);
+        }
+
+        .toast-bar-track {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 3px;
+            background: var(--surface-muted);
+        }
+
+        .toast-bar-fill {
+            height: 100%;
+            width: 100%;
+            transform-origin: left center;
+        }
+
+        .toast.success .toast-bar-fill {
+            background: var(--green);
+        }
+
+        .toast.error .toast-bar-fill {
+            background: var(--red);
+        }
+
+        .toast.info .toast-bar-fill {
+            background: var(--blue);
+        }
+
+        .toast.warning .toast-bar-fill {
+            background: var(--amber);
+        }
+
+        /* ==================== MAIN LAYOUT ==================== */
+        .nav {
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(14px);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 30;
+        }
+
+        body.is-editing .nav {
+            top: 41px;
+        }
+
+        .nav-inner {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 14px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand {
+            font-weight: 700;
+            font-size: 17px;
+            letter-spacing: -0.025em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand span {
+            font-weight: 400;
+            color: var(--text-muted);
+            font-size: 13px;
+            border-left: 1px solid var(--border);
+            padding-left: 10px;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .nav-link {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            text-decoration: none;
+        }
+
+        .nav-link:hover {
+            color: var(--text);
+        }
+
+        .nav-cta {
+            padding: 8px 16px;
+            border-radius: 99px;
+            border: none;
+            background: var(--text);
+            color: #fff;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: opacity 0.2s;
+        }
+
+        .nav-cta:hover {
+            opacity: 0.88;
+        }
+
+        .container {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 48px 24px 32px;
+        }
+
+        .hero {
+            text-align: center;
+            max-width: 660px;
+            margin: 0 auto 32px;
+            position: relative;
+        }
+
+        .hero h1 {
+            font-size: 38px;
+            font-weight: 700;
+            letter-spacing: -0.035em;
+            margin: 0 0 12px;
+            line-height: 1.15;
+        }
+
+        .hero p {
+            color: var(--text-secondary);
+            font-size: 15.5px;
+            margin: 0;
+        }
+
+        /* ==================== TIER 1: INTENT FILTER ==================== */
+        .intent-wrap {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .intent-prompt {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            margin-bottom: 12px;
+        }
+
+        .intent-pills {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .intent-pill {
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text-secondary);
+            padding: 9px 15px;
+            border-radius: 99px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: var(--shadow-sm);
+            transition: all 0.22s var(--ease);
+        }
+
+        .intent-pill .ms {
+            font-size: 16px;
+        }
+
+        .intent-pill:hover {
+            border-color: var(--text);
+            color: var(--text);
+            transform: translateY(-1px);
+        }
+
+        .intent-pill.active {
+            background: var(--text);
+            border-color: var(--text);
+            color: #fff;
+            box-shadow: 0 8px 20px -6px rgba(9, 9, 11, 0.25);
+        }
+
+        /* Category Grid */
+        .cat-grid-wrap {
+            margin-bottom: 32px;
+        }
+
+        .cat-grid-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            font-size: 12.5px;
+            color: var(--text-muted);
+        }
+
+        .cat-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        .cat-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 6px 12px 6px 6px;
+            cursor: pointer;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: var(--shadow-sm);
+            transition: all 0.24s var(--ease);
+        }
+
+        .cat-card:hover {
+            border-color: var(--text);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .cat-card.active {
+            border-color: var(--text);
+            background: var(--text);
+            color: #fff;
+            box-shadow: 0 10px 24px -6px rgba(9, 9, 11, 0.22);
+        }
+
+        .cat-thumb {
+            width: 46px;
+            height: 46px;
+            border-radius: 8px;
+            object-fit: cover;
+            flex-shrink: 0;
+            background: var(--surface-muted);
+        }
+
+        .cat-title {
+            font-size: 13px;
+            font-weight: 600;
+            line-height: 1.3;
+        }
+
+        .cat-sub {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .cat-card.active .cat-sub {
+            color: #a1a1aa;
+        }
+
+        /* Plans */
+        .sec-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .sec-head h2 {
+            margin: 0;
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        .sec-head span {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .plans-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            align-items: stretch;
+            margin-bottom: 24px;
+        }
+
+        .plans-grid.cols-2 {
+            grid-template-columns: repeat(2, 1fr);
+            max-width: 780px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .plans-grid.cols-1 {
+            grid-template-columns: 1fr;
+        }
+
+        .plan-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+            box-shadow: var(--shadow-sm);
+            transition: transform 0.28s var(--ease), border-color 0.28s var(--ease), box-shadow 0.28s var(--ease);
+        }
+
+        .plan-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: transparent;
+            transition: background 0.28s var(--ease);
+        }
+
+        .plan-card.featured {
+            border-color: var(--blue-border);
+            box-shadow: 0 10px 28px -8px rgba(37, 99, 235, 0.12);
+        }
+
+        .plan-card.featured::before {
+            background: var(--blue);
+        }
+
+        .plan-body {
+            padding: 26px 24px 28px;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        .plan-top-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .tier-pill {
+            font-size: 11px;
+            font-weight: 600;
+            padding: 3px 10px;
+            border-radius: 6px;
+            background: var(--surface-muted);
+            color: var(--text-secondary);
+        }
+
+        .plan-card.featured .tier-pill {
+            background: var(--blue-soft);
+            color: var(--blue);
+        }
+
+        .rec-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 11.5px;
+            font-weight: 600;
+            color: var(--blue);
+        }
+
+        .plan-name {
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin: 0 0 6px;
+        }
+
+        .plan-target {
+            font-size: 13px;
+            color: var(--text-muted);
+            min-height: 40px;
+            margin-bottom: 16px;
+        }
+
+        .plan-price-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .plan-price {
+            font-size: 25px;
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            margin: 2px 0 18px;
+        }
+
+        .plan-card.horizontal .plan-body {
+            display: grid;
+            grid-template-columns: 1fr 1.25fr;
+            gap: 32px;
+            align-items: center;
+            padding: 30px 32px;
+        }
+
+        .plan-card.horizontal .feat-list {
+            border-top: none;
+            margin-top: 0;
+            padding-top: 0;
+            border-left: 1px solid var(--border);
+            padding-left: 28px;
+        }
+
+        .plan-card.horizontal .plan-target {
+            min-height: auto;
+        }
+
+        .btn-cta {
+            width: 100%;
+            padding: 11px 16px;
+            border-radius: 10px;
+            border: 1px solid var(--border-strong);
+            background: var(--surface-muted);
+            color: var(--text);
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            transition: all 0.25s var(--ease);
+        }
+
+        .btn-cta .arrow {
+            transition: transform 0.25s var(--ease);
+        }
+
+        .plan-card.featured .btn-cta {
+            background: var(--blue);
+            color: #fff;
+            border-color: var(--blue);
+        }
+
+        .plan-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--text);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .plan-card:hover::before {
+            background: var(--text);
+        }
+
+        .plan-card.featured:hover {
+            border-color: var(--blue);
+        }
+
+        .plan-card.featured:hover::before {
+            background: var(--blue);
+        }
+
+        .plan-card:hover .btn-cta {
+            background: var(--text);
+            color: #fff;
+            border-color: var(--text);
+        }
+
+        .plan-card.featured:hover .btn-cta {
+            background: #1d4ed8;
+            border-color: #1d4ed8;
+        }
+
+        .plan-card:hover .btn-cta .arrow {
+            transform: translateX(4px);
+        }
+
+        .feat-list {
+            list-style: none;
+            padding: 18px 0 0;
+            margin: 20px 0 0;
+            border-top: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            gap: 11px;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .feat-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .feat-icon {
+            flex-shrink: 0;
+            width: 22px;
+            height: 22px;
+            border-radius: 6px;
+            background: var(--surface-muted);
+            color: var(--text);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 1px;
+        }
+
+        .feat-icon .ms {
+            font-size: 15px;
+        }
+
+        .plan-card.featured .feat-icon {
+            background: var(--blue-soft);
+            color: var(--blue);
+        }
+
+        .cat-spotlight {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 24px 28px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .spotlight-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .spotlight-head h3 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .spotlight-head span {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        /* ==================== TIER 2: PROGRESSIVE REFINEMENT ==================== */
+        .tier2-box {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 20px 24px;
+            margin-bottom: 48px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .tier2-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .tier2-title {
+            font-size: 14.5px;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .tier2-sub {
+            font-size: 12.5px;
+            color: var(--text-muted);
+        }
+
+        .tier2-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .t2-chip {
+            border: 1px solid var(--border-strong);
+            background: var(--bg);
+            color: var(--text-secondary);
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s var(--ease);
+        }
+
+        .t2-chip .ms {
+            font-size: 16px;
+        }
+
+        .t2-chip:hover {
+            border-color: var(--text);
+            color: var(--text);
+            background: var(--surface);
+        }
+
+        .t2-chip.active {
+            background: var(--text);
+            border-color: var(--text);
+            color: #fff;
+        }
+
+        .tier2-result {
+            margin-top: 18px;
+            padding-top: 18px;
+            border-top: 1px solid var(--border);
+            animation: modalIn 0.22s var(--ease);
+        }
+
+        .hybrid-callout {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 20px 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .hybrid-callout h4 {
+            margin: 0 0 6px;
+            font-size: 15.5px;
+            font-weight: 700;
+        }
+
+        .hybrid-callout p {
+            margin: 0;
+            font-size: 13px;
+            color: var(--text-secondary);
+            max-width: 580px;
+        }
+
+        .hybrid-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        /* Showcase */
+        .section-block {
+            margin-bottom: 56px;
+        }
+
+        .showcase-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .project-card {
+            position: relative;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            overflow: hidden;
+            transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
+        }
+
+        .project-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .project-img {
+            width: 100%;
+            aspect-ratio: 16 / 10;
+            object-fit: cover;
+            display: block;
+            background: var(--surface-muted);
+        }
+
+        .project-info {
+            padding: 14px 16px;
+        }
+
+        .project-title {
+            font-weight: 600;
+            font-size: 14px;
+            margin: 0 0 4px;
+        }
+
+        .project-desc {
+            font-size: 12.5px;
+            color: var(--text-muted);
+            margin: 0;
+        }
+
+        /* Addons Accordion */
+        .accordion-box {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            margin-bottom: 56px;
+        }
+
+        .accordion-trigger {
+            width: 100%;
+            background: var(--surface);
+            border: none;
+            padding: 20px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            text-align: left;
+        }
+
+        .accordion-trigger:hover {
+            background: var(--bg);
+        }
+
+        .accordion-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .accordion-sub {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .accordion-content {
+            border-top: 1px solid var(--border);
+            padding: 12px 24px 16px;
+        }
+
+        .addon-row {
+            display: grid;
+            grid-template-columns: 1fr auto auto;
+            gap: 14px;
+            align-items: center;
+            padding: 14px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .addon-row:last-child {
+            border-bottom: none;
+        }
+
+        .addon-name {
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .addon-desc {
+            font-size: 12.5px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .addon-price {
+            font-weight: 600;
+            font-size: 14px;
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        .btn-outline {
+            padding: 7px 14px;
+            border-radius: 8px;
+            border: 1px solid var(--border-strong);
+            background: var(--surface);
+            color: var(--text);
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-outline:hover {
+            background: var(--text);
+            color: #fff;
+            border-color: var(--text);
+        }
+
+        /* ==================== BRIEF FORM & 2-TIER CHIP SELECTOR ==================== */
+        .brief-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 36px;
+            box-shadow: var(--shadow-sm);
+            display: grid;
+            grid-template-columns: 0.9fr 1.5fr;
+            gap: 40px;
+            align-items: start;
+        }
+
+        .brief-intro h2 {
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: -0.025em;
+            margin: 0 0 10px;
+        }
+
+        .brief-intro p {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin: 0 0 24px;
+        }
+
+        .brief-steps {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .brief-step {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 12px 14px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: var(--bg);
+        }
+
+        .brief-step-num {
+            width: 24px;
+            height: 24px;
+            border-radius: 7px;
+            background: var(--text);
+            color: #fff;
+            font-size: 12px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+
+        .brief-step-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .brief-step-desc {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .field.full {
+            grid-column: 1 / -1;
+        }
+
+        .field label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .field input,
+        .field select,
+        .field textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            font-size: 13.5px;
+            background: var(--bg);
+            outline: none;
+            color: var(--text);
+        }
+
+        .field input:focus,
+        .field select:focus,
+        .field textarea:focus {
+            border-color: var(--text);
+            background: #fff;
+        }
+
+        /* Form 2-Tier Service Chips */
+        .f-selector-box {
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: var(--bg);
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .f-tier-label {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .f-chip-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+        }
+
+        .f-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 6px 10px;
+            border-radius: 9px;
+            border: 1px solid var(--border-strong);
+            background: var(--surface);
+            color: var(--text-secondary);
+            font-size: 12.5px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.18s var(--ease);
+            user-select: none;
+        }
+
+        .f-chip:hover {
+            border-color: var(--text);
+            color: var(--text);
+        }
+
+        .f-chip.active {
+            background: var(--text);
+            border-color: var(--text);
+            color: #fff;
+        }
+
+        .f-chip .tag-kind {
+            font-size: 10px;
+            font-weight: 700;
+            padding: 1px 5px;
+            border-radius: 4px;
+            background: var(--surface-muted);
+            color: var(--text-secondary);
+        }
+
+        .f-chip.active .tag-kind {
+            background: rgba(255, 255, 255, 0.18);
+            color: #fff;
+        }
+
+        .f-chip .cnt-dot {
+            font-size: 10.5px;
+            font-weight: 700;
+            padding: 0 5px;
+            border-radius: 99px;
+            background: var(--blue);
+            color: #fff;
+        }
+
+        .chip-help {
+            width: 17px;
+            height: 17px;
+            border-radius: 50%;
+            border: 1px solid var(--border-strong);
+            background: var(--surface-muted);
+            color: var(--text-muted);
+            font-size: 10.5px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            cursor: help;
+            transition: all 0.15s;
+            padding: 0;
+            line-height: 1;
+        }
+
+        .chip-help:hover {
+            background: var(--text);
+            color: #fff;
+            border-color: var(--text);
+        }
+
+        .f-chip.active .chip-help {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.35);
+            color: #fff;
+        }
+
+        .f-chip.active .chip-help:hover {
+            background: #fff;
+            color: var(--text);
+        }
+
+        .f-tier2-wrap {
+            border-top: 1px dashed var(--border-strong);
+            padding-top: 10px;
+        }
+
+        .f-selected-bar {
+            border-top: 1px solid var(--border);
+            padding-top: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+        }
+
+        .sel-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 11.5px;
+            font-weight: 600;
+            padding: 4px 8px;
+            border-radius: 7px;
+            background: var(--blue-soft);
+            color: var(--blue);
+            border: 1px solid var(--blue-border);
+        }
+
+        .sel-pill button {
+            border: none;
+            background: none;
+            color: inherit;
+            cursor: pointer;
+            padding: 0;
+            display: inline-flex;
+            font-size: 14px;
+            line-height: 1;
+        }
+
+        /* Timeline Quick Chips + Date Range */
+        .time-quick-chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+
+        .tq-chip {
+            padding: 5px 11px;
+            border-radius: 99px;
+            border: 1px solid var(--border-strong);
+            background: var(--surface);
+            color: var(--text-secondary);
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.18s;
+        }
+
+        .tq-chip:hover {
+            border-color: var(--text);
+            color: var(--text);
+        }
+
+        .tq-chip.active {
+            background: var(--text);
+            border-color: var(--text);
+            color: #fff;
+        }
+
+        .date-range-row {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .date-sep {
+            font-size: 12px;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .date-summary {
+            font-size: 11.5px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            border: none;
+            background: var(--text);
+            color: #fff;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: opacity 0.2s;
+        }
+
+        .btn-submit:hover {
+            opacity: 0.9;
+        }
+
+        .btn-submit:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .success-box {
+            background: var(--green-soft);
+            border: 1px solid var(--green-border);
+            color: #166534;
+            padding: 20px;
+            border-radius: 12px;
+            font-size: 13.5px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        /* Package Detail Drawer */
+        .drawer-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(9, 9, 11, 0.45);
+            backdrop-filter: blur(4px);
+            z-index: 50;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.28s var(--ease);
+        }
+
+        .drawer-backdrop.open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .drawer {
+            position: fixed;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            width: 520px;
+            max-width: 100vw;
+            background: var(--surface);
+            z-index: 60;
+            display: flex;
+            flex-direction: column;
+            transform: translateX(100%);
+            transition: transform 0.32s var(--ease);
+            box-shadow: -16px 0 44px rgba(9, 9, 11, 0.18);
+        }
+
+        .drawer.open {
+            transform: translateX(0);
+        }
+
+        .drawer-head {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .drawer-head h3 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .icon-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .drawer-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .drawer-sec h4 {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            margin: 0 0 10px;
+        }
+
+        .workflow-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .wf-step {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 8px 10px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .wf-num {
+            font-weight: 700;
+            color: var(--text);
+            font-size: 11px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            width: 20px;
+            height: 20px;
+            border-radius: 5px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .usp-note {
+            background: var(--blue-soft);
+            border: 1px solid var(--blue-border);
+            color: #1e40af;
+            padding: 12px 14px;
+            border-radius: 10px;
+            font-size: 12.5px;
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        .drawer-foot {
+            padding: 18px 24px;
+            border-top: 1px solid var(--border);
+            background: var(--bg);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 32px 24px;
+            color: var(--text-muted);
+            font-size: 12.5px;
+            border-top: 1px solid var(--border);
+            margin-top: 48px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @media (max-width: 960px) {
+            .cat-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .plans-grid,
+            .showcase-grid,
+            .brief-card {
+                grid-template-columns: 1fr;
+            }
+
+            .plan-card.horizontal .plan-body {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .plan-card.horizontal .feat-list {
+                border-left: none;
+                padding-left: 0;
+                border-top: 1px solid var(--border);
+                padding-top: 18px;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .hero h1 {
+                font-size: 28px;
+            }
+
+            .nav-links .nav-link {
+                display: none;
+            }
+
+            .form-grid,
+            .workflow-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .date-range-row {
+                grid-template-columns: 1fr;
+                gap: 6px;
+            }
+
+            .date-sep {
+                display: none;
+            }
+
+            .addon-row {
+                grid-template-columns: 1fr;
+                gap: 8px;
+            }
+
+            .addon-price {
+                text-align: left;
+            }
+
+            .tier2-box,
+            .brief-card {
+                padding: 20px 16px;
+            }
+
+            .cm-brief-bridge {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ==================== EDIT MODE TOP BAR ==================== -->
+    <div class="edit-banner hidden" id="editBanner">
+        <div class="edit-banner-left">
+            <span class="edit-dot"></span>
+            <strong>Chế độ Chỉnh sửa (d.artphan)</strong>
+            <span style="color:#a1a1aa;">· Mọi thay đổi được đồng bộ trực tiếp về Google Sheets</span>
+        </div>
+        <div class="edit-banner-actions">
+            <button class="btn-eb" onclick="openSiteSettingsModal()"><span class="ms"
+                    style="font-size:15px;">tune</span> Sửa thông tin chung & 5 kênh</button>
+            <button class="btn-eb" onclick="exitEditMode()"><span class="ms" style="font-size:15px;">visibility</span>
+                Xem như khách</button>
+        </div>
+    </div>
+
+    <!-- ==================== PIN GATE MODAL (?edit=1) ==================== -->
+    <div class="modal-backdrop hidden" id="pinModal">
+        <div class="modal-card pin-card">
+            <div
+                style="width:44px;height:44px;border-radius:12px;background:var(--surface-muted);margin:0 auto 12px;display:flex;align-items:center;justify-content:center;">
+                <span class="ms" style="font-size:22px;">lock</span>
+            </div>
+            <h3 style="margin:0 0 6px;font-size:18px;">Mở khóa Chế độ Chỉnh sửa</h3>
+            <p style="margin:0;font-size:13px;color:var(--text-muted);">Nhập mã PIN quản trị của d.artphan</p>
+            <form onsubmit="submitPin(event)">
+                <input type="password" id="pinInput" class="pin-input" maxlength="8" placeholder="••••"
+                    autocomplete="off" autofocus />
+                <button type="submit" class="btn-submit" id="btnUnlock">Mở khóa</button>
+            </form>
+            <button
+                style="margin-top:12px;border:none;background:none;color:var(--text-muted);font-size:12.5px;cursor:pointer;"
+                onclick="closePinModal()">Quay lại trang khách</button>
+        </div>
+    </div>
+
+    <!-- ==================== UNIVERSAL CLEAN EDIT MODAL ==================== -->
+    <div class="modal-backdrop hidden" id="editModal">
+        <div class="modal-card">
+            <div class="modal-head">
+                <h3 id="emTitle">Chỉnh sửa</h3>
+                <button class="icon-btn" onclick="closeEditModal()"><span class="ms">close</span></button>
+            </div>
+            <form id="emForm" onsubmit="handleEditSave(event)">
+                <div class="modal-body" id="emBody"></div>
+                <div class="modal-foot">
+                    <button type="button" class="btn-outline" onclick="closeEditModal()">Hủy</button>
+                    <button type="submit" class="nav-cta" id="emSaveBtn" style="border-radius:8px;padding:8px 18px;">Lưu
+                        thay đổi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== CONTACT MODAL (5 KÊNH TẠI CHỖ + COPY) ==================== -->
+    <div class="modal-backdrop contact-layer hidden" id="contactModal"
+        onclick="if(event.target===this) closeContactModal()">
+        <div class="modal-card contact-card">
+            <div class="modal-head">
+                <div>
+                    <h3 id="cmTitle">Liên hệ d.artphan</h3>
+                    <div id="cmSubtitle" style="font-size:12px;color:var(--text-muted);margin-top:2px;">Chọn kênh thuận
+                        tiện nhất để gửi tin nhắn cho mình</div>
+                </div>
+                <button class="icon-btn" onclick="closeContactModal()"><span class="ms">close</span></button>
+            </div>
+            <div class="modal-body">
+                <div id="cmContextBox" class="cm-context-box hidden">
+                    <div class="cm-context-head">
+                        <span class="cm-context-label">Tin nhắn mẫu (dán nhanh khi chat)</span>
+                        <button type="button" class="btn-copy-mini" onclick="copyContactSnippet()">
+                            <span class="ms" style="font-size:15px;">content_copy</span> Chép tin nhắn
+                        </button>
+                    </div>
+                    <div class="cm-context-text" id="cmContextText"></div>
+                </div>
+
+                <div class="channel-list" id="cmChannelList"></div>
+
+                <div class="cm-brief-bridge" id="cmBriefBridge">
+                    <span>Cần chọn nhiều hạng mục & nhận Scope riêng?</span>
+                    <button type="button" class="cm-brief-link" onclick="jumpToBriefFromContact()">
+                        Điền Form Brief <span class="ms" style="font-size:15px;">arrow_downward</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== FLOATING CHIP TOOLTIP & TOAST ==================== -->
+    <div class="floating-tip" id="floatingTip"></div>
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- ==================== MAIN SITE ==================== -->
+    <nav class="nav">
+        <div class="nav-inner">
+            <div class="brand">d.artphan <span>Senior Graphic Designer</span></div>
+            <div class="nav-links">
+                <a class="nav-link" href="#packages">Gói dịch vụ</a>
+                <a class="nav-link" href="#showcase">Dự án tiêu biểu</a>
+                <a class="nav-link" href="#addons">Thiết kế lẻ</a>
+                <button class="nav-cta" onclick="openContactModal('')">
+                    <span class="ms" style="font-size:16px;">forum</span> Liên hệ
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div id="loadingBox" style="text-align:center; padding:80px 20px; color:var(--text-muted); font-size:14px;">Đang
+            tải hồ sơ dịch vụ...</div>
+
+        <div id="mainContent" class="hidden">
+            <div class="hero">
+                <h1 id="heroTitle">Hồ Sơ Dịch Vụ & Khung Đầu Tư</h1>
+                <p id="heroSubtitle">Tổng hợp các gói giải pháp thiết kế, quy trình làm việc tiêu chuẩn và mức đầu tư
+                    tham khảo giúp thương hiệu của bạn dễ dàng lựa chọn phương án phù hợp.</p>
+            </div>
+
+            <!-- TIER 1: 1-CLICK NEED FILTER -->
+            <div class="intent-wrap">
+                <div class="intent-prompt">Bạn đang cần ưu tiên giải quyết việc gì?</div>
+                <div class="intent-pills" id="intentPills"></div>
+            </div>
+
+            <!-- FULL 8-CATEGORY GRID -->
+            <div class="cat-grid-wrap hidden" id="catGridWrap">
+                <div class="cat-grid-bar">
+                    <span>Toàn bộ danh mục chuyên môn</span>
+                    <button type="button" class="btn-outline" style="padding:4px 10px;font-size:11.5px;"
+                        onclick="toggleAllCatsGrid(false)">Thu gọn</button>
+                </div>
+                <div class="cat-grid" id="catGrid"></div>
+            </div>
+
+            <!-- PACKAGES SECTION -->
+            <div class="sec-head">
+                <div>
+                    <h2 id="pkgSectionTitle">Gói giải pháp đề xuất</h2>
+                    <span id="pkgSectionSub"></span>
+                </div>
+                <button class="btn-add-inline edit-only" onclick="openPackageModal(null)">
+                    <span class="ms" style="font-size:16px;">add</span> Thêm gói mới
+                </button>
+            </div>
+            <section id="packages"></section>
+
+            <!-- TIER 2: PROGRESSIVE REFINEMENT -->
+            <section class="tier2-box" id="tier2Box">
+                <div class="tier2-head">
+                    <div class="tier2-title">Chưa tìm thấy gói vừa ý?</div>
+                    <div class="tier2-sub">Chọn nhanh nhu cầu thực tế để lọc sát hơn</div>
+                </div>
+                <div class="tier2-chips" id="tier2Chips">
+                    <button type="button" class="t2-chip" data-mode="addons" onclick="selectTier2('addons')">
+                        <span class="ms">tune</span> Cần làm lẻ 1–2 hạng mục
+                    </button>
+                    <button type="button" class="t2-chip" data-mode="budget" onclick="selectTier2('budget')">
+                        <span class="ms">savings</span> Cần mức đầu tư tối ưu hơn
+                    </button>
+                    <button type="button" class="t2-chip" data-mode="hybrid" onclick="selectTier2('hybrid')">
+                        <span class="ms">hub</span> Cần gộp nhiều mảng (VD: Logo + Sàn + Bao bì)
+                    </button>
+                    <button type="button" class="t2-chip" data-mode="all_cats" onclick="selectTier2('all_cats')">
+                        <span class="ms">grid_view</span> Xem toàn bộ 8 nhóm dịch vụ
+                    </button>
+                </div>
+                <div id="tier2Result" class="tier2-result hidden"></div>
+            </section>
+
+            <!-- SHOWCASE SECTION -->
+            <section class="section-block" id="showcase">
+                <div class="sec-head">
+                    <div>
+                        <h2>Dự án tiêu biểu — <span id="showcaseCatLabel"
+                                style="color:var(--text-secondary);font-weight:500;"></span></h2>
+                    </div>
+                    <button class="btn-add-inline edit-only" onclick="openShowcaseModal(null)">
+                        <span class="ms" style="font-size:16px;">add_photo_alternate</span> Thêm dự án Showcase
+                    </button>
+                </div>
+                <div class="showcase-grid" id="showcaseGrid"></div>
+            </section>
+
+            <!-- INDIVIDUAL SERVICES ACCORDION -->
+            <section class="accordion-box" id="addons">
+                <button class="accordion-trigger" onclick="toggleAddons()">
+                    <div>
+                        <div class="accordion-title">Cần thiết kế lẻ hoặc bổ sung hạng mục?</div>
+                        <div class="accordion-sub">Danh mục tham khảo dành cho khách hàng đã có hệ thống nhận diện hoặc
+                            đối tác Agency</div>
+                    </div>
+                    <span class="ms" id="addonsChevron">expand_more</span>
+                </button>
+                <div class="accordion-content hidden" id="addonsContentWrap">
+                    <div class="edit-only" style="width:100%;justify-content:flex-end;margin-bottom:8px;">
+                        <button class="btn-add-inline" style="display:inline-flex;" onclick="openServiceModal(null)">
+                            <span class="ms" style="font-size:16px;">add</span> Thêm hạng mục lẻ
+                        </button>
+                    </div>
+                    <div id="addonsContent"></div>
+                </div>
+            </section>
+
+            <!-- BRIEF FORM (CLEAN LEFT COLUMN + 2-TIER CHIPS + TIME-TO-TIME) -->
+            <section class="brief-card" id="briefSection">
+                <div class="brief-intro">
+                    <h2>Bắt đầu trao đổi về dự án của bạn</h2>
+                    <p>Chọn nhanh các hạng mục quan tâm và khoảng thời gian dự kiến bên cạnh để tôi chuẩn bị phương án
+                        Scope kèm báo giá sát nhất.</p>
+                    <div class="brief-steps">
+                        <div class="brief-step">
+                            <span class="brief-step-num">1</span>
+                            <div>
+                                <div class="brief-step-title">Chọn nhanh hạng mục & thời gian</div>
+                                <div class="brief-step-desc">Có thể chọn gộp nhiều gói và hạng mục lẻ cùng lúc; rê chuột
+                                    vào (?) để xem nhanh thông tin.</div>
+                            </div>
+                        </div>
+                        <div class="brief-step">
+                            <span class="brief-step-num">2</span>
+                            <div>
+                                <div class="brief-step-title">Tự động lưu hồ sơ & tạo tin nhắn chuẩn</div>
+                                <div class="brief-step-desc">Brief được lưu mã hồ sơ để truy soát và tự tạo sẵn tin nhắn
+                                    tóm tắt đúng các mục bạn đã chọn.</div>
+                            </div>
+                        </div>
+                        <div class="brief-step">
+                            <span class="brief-step-num">3</span>
+                            <div>
+                                <div class="brief-step-title">Chọn kênh chat trực tiếp với Đạt</div>
+                                <div class="brief-step-desc">Ngay sau khi gửi, hộp thoại liên hệ sẽ mở để bạn chọn
+                                    Telegram, Facebook, Instagram, Email hoặc Zalo.</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <form id="briefForm" class="form-grid" onsubmit="handleBriefSubmit(event)">
+                        <div class="field"><label>Tên của bạn *</label><input id="fName" required
+                                placeholder="VD: Minh Anh" /></div>
+                        <div class="field"><label>Kênh liên hệ (SĐT / Telegram / FB) *</label><input id="fPhone"
+                                required placeholder="VD: @username hoặc 090x xxx xxx" /></div>
+                        <div class="field"><label>Tên thương hiệu / Công ty</label><input id="fBrand"
+                                placeholder="VD: TAALO / Atelier Coffee" /></div>
+                        <div class="field"><label>Email (nhận file báo giá)</label><input id="fEmail" type="email"
+                                placeholder="email@domain.com" /></div>
+
+                        <!-- 2-TIER MULTI-SELECT SERVICE CHIPS -->
+                        <div class="field full">
+                            <label>
+                                <span>Gói dịch vụ / Hạng mục quan tâm (chọn được nhiều)</span>
+                                <span style="font-weight:400;color:var(--text-muted);">Rê chuột vào (?) để xem
+                                    nhanh</span>
+                            </label>
+                            <div class="f-selector-box">
+                                <div>
+                                    <div class="f-tier-label"><span>Tầng 1 · Chọn nhóm nhu cầu</span></div>
+                                    <div class="f-chip-group" id="formTier1Chips"></div>
+                                </div>
+                                <div id="formTier2Wrap" class="f-tier2-wrap hidden">
+                                    <div class="f-tier-label">
+                                        <span>Tầng 2 · Chọn gói hoặc hạng mục lẻ liên quan</span>
+                                        <span id="formTier2Count" style="font-weight:500;text-transform:none;"></span>
+                                    </div>
+                                    <div class="f-chip-group" id="formTier2Chips"></div>
+                                </div>
+                                <div id="formSelectedBar" class="f-selected-bar hidden"></div>
+                                <input id="fCustomService"
+                                    placeholder="Hạng mục khác chưa có ở trên (không bắt buộc)..."
+                                    style="background:var(--surface);" />
+                            </div>
+                        </div>
+
+                        <!-- TIMELINE: QUICK CHIPS + TIME TO TIME -->
+                        <div class="field full">
+                            <label>Thời gian dự kiến (Từ ngày – Đến ngày)</label>
+                            <div class="time-quick-chips" id="timeQuickChips">
+                                <button type="button" class="tq-chip" data-days="3"
+                                    onclick="pickQuickTimeline(3, '3 ngày')">3 ngày</button>
+                                <button type="button" class="tq-chip" data-days="7"
+                                    onclick="pickQuickTimeline(7, '1 tuần')">1 tuần</button>
+                                <button type="button" class="tq-chip" data-days="14"
+                                    onclick="pickQuickTimeline(14, '2 tuần')">2 tuần</button>
+                                <button type="button" class="tq-chip" data-days="30"
+                                    onclick="pickQuickTimeline(30, '1 tháng')">1 tháng</button>
+                                <button type="button" class="tq-chip" data-days="0"
+                                    onclick="pickQuickTimeline(0, 'Linh hoạt')">Linh hoạt</button>
+                            </div>
+                            <div class="date-range-row">
+                                <input type="date" id="fDateStart" onchange="onManualDateChange()"
+                                    aria-label="Từ ngày" />
+                                <span class="date-sep">→</span>
+                                <input type="date" id="fDateEnd" onchange="onManualDateChange()"
+                                    aria-label="Đến ngày" />
+                            </div>
+                            <div id="dateSummary" class="date-summary"></div>
+                        </div>
+
+                        <div class="field full">
+                            <label>Ngân sách tham khảo</label>
+                            <input id="fBudget" placeholder="VD: 10 – 15 triệu hoặc Cần tư vấn theo Scope" />
+                        </div>
+
+                        <div class="field full">
+                            <label>Mô tả ngắn về dự án hoặc link tài liệu (nếu có)</label>
+                            <textarea id="fNotes" rows="3"
+                                placeholder="Chia sẻ thêm về sản phẩm, mục tiêu hoặc yêu cầu đặc biệt..."></textarea>
+                        </div>
+
+                        <div class="field full">
+                            <button type="submit" class="btn-submit" id="btnSubmit">
+                                Gửi thông tin để nhận tư vấn <span class="ms" style="font-size:17px;">send</span>
+                            </button>
+                        </div>
+                    </form>
+
+                    <div id="briefSuccess" class="success-box hidden"></div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <footer id="footerText">
+        © 2026 d.artphan (Đạt Phan) · Senior Graphic Designer · Đơn giá tham khảo là chi phí thực nhận (NET), đã bao gồm
+        Source & Working Files.
+    </footer>
+
+    <!-- PACKAGE DETAIL DRAWER -->
+    <div class="drawer-backdrop" id="drawerBackdrop" onclick="closeDrawer()"></div>
+    <aside class="drawer" id="detailDrawer">
+        <div class="drawer-head">
+            <h3 id="dTitle">Chi tiết gói dịch vụ</h3>
+            <button class="icon-btn" onclick="closeDrawer()"><span class="ms">close</span></button>
+        </div>
+        <div class="drawer-body" id="dBody"></div>
+        <div class="drawer-foot">
+            <div>
+                <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;font-weight:600;">Mức đầu tư
+                    tham khảo</div>
+                <div id="dPrice" class="nums" style="font-size:18px;font-weight:700;"></div>
+            </div>
+            <button class="nav-cta" id="dCtaBtn"><span class="ms" style="font-size:16px;">forum</span> Liên hệ tư
+                vấn</button>
+        </div>
+    </aside>
+
+    <script>
+        const INITIAL_CAT_SLUG = "<?= typeof initialCat !== 'undefined' ? initialCat : '' ?>".toLowerCase().trim();
+        const REQUESTED_EDIT = "<?= typeof isEditMode !== 'undefined' ? isEditMode : 'false' ?>" === "true";
+
+        const SLUG_MAP = {
+            'branding': 'Branding & Visual Identity', 'social': 'Social Media & Digital',
+            'ecommerce': 'E-commerce Storefront', 'editorial': 'Editorial & Presentation',
+            'event': 'Event & Exhibition', 'uiux': 'Website UI/UX',
+            'packaging': 'Packaging & Print', '3d': '3D & Motion Support'
+        };
+
+        const INTENTS = [
+            { id: 'popular', label: 'Phổ biến nhất', icon: 'auto_awesome', cats: null, subtitle: '3 gói được khách hàng lựa chọn nhiều nhất' },
+            { id: 'branding', label: 'Làm mới thương hiệu', icon: 'draw', cats: ['Branding & Visual Identity'], subtitle: 'Logo, nhận diện cốt lõi & quy chuẩn ứng dụng' },
+            { id: 'ecommerce', label: 'Gian hàng Shopee / Sàn', icon: 'storefront', cats: ['E-commerce Storefront'], subtitle: 'Chuẩn hóa gian hàng, khung ảnh sản phẩm & chuyển đổi' },
+            { id: 'social', label: 'Social & Digital', icon: 'campaign', cats: ['Social Media & Digital'], subtitle: 'Key Visual chiến dịch & hệ thống ấn phẩm truyền thông' },
+            { id: 'packaging', label: 'Bao bì & Sự kiện', icon: 'inventory_2', cats: ['Packaging & Print', 'Event & Exhibition'], subtitle: 'Bao bì sản phẩm, in ấn & nhận diện không gian sự kiện' },
+            { id: 'other', label: 'Web UI/UX, Ấn phẩm & 3D', icon: 'deployed_code', cats: ['Website UI/UX', 'Editorial & Presentation', '3D & Motion Support'], subtitle: 'Giao diện web, hồ sơ năng lực & hỗ trợ 3D/Motion' }
+        ];
+
+        const DEFAULT_CONTACTS = {
+            telegram_url: 'https://t.me/dartphan',
+            telegram_text: '@dartphan · Trao đổi nhanh, gửi file gốc',
+            facebook_url: 'https://www.facebook.com/d.art.phan',
+            facebook_text: 'facebook.com/d.art.phan',
+            instagram_url: 'https://www.instagram.com/d.artphan',
+            instagram_text: '@d.artphan',
+            email: 'd.artphan@gmail.com',
+            zalo_url: 'https://zalo.me/0966862673',
+            zalo_text: '0966.862.673 · Đạt Phan (d.artphan)'
+        };
+
+        const FALLBACK_RANGES = {
+            'PKG-01': 'Từ 10 – 15 triệu', 'PKG-02': 'Từ 15 – 25 triệu', 'PKG-03': 'Báo giá theo Brief',
+            'PKG-04': 'Từ 7.5 – 10 triệu / tháng', 'PKG-05': 'Từ 6 – 10 triệu',
+            'PKG-06': 'Từ 10 – 15 triệu', 'PKG-07': 'Từ 3 – 5 triệu'
+        };
+
+        const WORKFLOW_8 = [
+            'Brief Analysis & Discovery', 'Research & Insight', 'Creative Exploration', 'Concept & Visual Direction',
+            'Draft Development', 'Refinement & Approval', 'Adaptation & Application', 'Finalization & Delivery'
+        ];
+
+        const CHANNEL_SVGS = {
+            telegram: `<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>`,
+            facebook: `<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>`,
+            instagram: `<svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>`,
+            email: `<span class="ms" style="font-size:18px;">mail</span>`,
+            zalo: `<span style="font-weight:800;font-size:11px;letter-spacing:-0.04em;">Zalo</span>`
+        };
+
+        let DB = { settings: [], services: [], packages: [], showcases: [] };
+        let SETTINGS_MAP = {};
+        let ALL_CATS = [];
+        let ACTIVE_CAT = '';
+        let ACTIVE_INTENT = 'popular';
+        let ACTIVE_TIER2 = '';
+        let SHOW_ALL_CATS = false;
+
+        // Brief Form State
+        let FORM_SELECTED_CATS = new Set();     // Tier 1 categories expanded/selected
+        let FORM_SELECTED_ITEMS = new Map();    // key ('pkg:ID' | 'srv:ID') => { label, cat }
+        let FORM_QUICK_TIMELINE_LABEL = '';
+        let LAST_BRIEF_MESSAGE = '';
+        let TOOLTIP_DATA = {};
+        let ACTIVE_TIP_KEY = '';
+
+        let CONTACT_CONTEXT = '';
+        let UNLOCKED_PIN = '';
+        let CURRENT_EDIT_HANDLER = null;
+
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') {
+                hideChipTip();
+                if (!document.getElementById('contactModal').classList.contains('hidden')) { closeContactModal(); return; }
+                if (!document.getElementById('editModal').classList.contains('hidden')) { closeEditModal(); return; }
+                closeDrawer();
+            }
+        });
+
+        document.addEventListener('click', e => {
+            if (!e.target.closest('.chip-help')) hideChipTip();
+        });
+
+        window.addEventListener('scroll', () => hideChipTip(), { passive: true });
+
+        function syncBodyLock() {
+            const anyOpen =
+                !document.getElementById('contactModal').classList.contains('hidden') ||
+                !document.getElementById('editModal').classList.contains('hidden') ||
+                document.getElementById('detailDrawer').classList.contains('open');
+            document.body.classList.toggle('locked', anyOpen);
+        }
+
+        /* ==================== FLOATING TOOLTIP ENGINE ==================== */
+        function showChipTip(e, key) {
+            const info = TOOLTIP_DATA[key];
+            if (!info) return;
+            ACTIVE_TIP_KEY = key;
+            const tip = document.getElementById('floatingTip');
+            tip.innerHTML = `
+      <div class="ft-title">${esc(info.title)}</div>
+      ${info.price ? `<div class="ft-price">${esc(info.price)}</div>` : ''}
+      ${info.desc ? `<div class="ft-desc">${esc(info.desc)}</div>` : ''}
+    `;
+            tip.classList.add('show');
+
+            const rect = e.currentTarget.getBoundingClientRect();
+            const tipRect = tip.getBoundingClientRect();
+            let left = rect.left + rect.width / 2 - tipRect.width / 2;
+            let top = rect.top - tipRect.height - 10;
+
+            if (left < 12) left = 12;
+            if (left + tipRect.width > window.innerWidth - 12) left = window.innerWidth - tipRect.width - 12;
+            if (top < 12) top = rect.bottom + 10;
+
+            tip.style.left = left + 'px';
+            tip.style.top = top + 'px';
+        }
+
+        function toggleChipTip(e, key) {
+            e.stopPropagation();
+            e.preventDefault();
+            if (ACTIVE_TIP_KEY === key && document.getElementById('floatingTip').classList.contains('show')) {
+                hideChipTip();
+            } else {
+                showChipTip(e, key);
+            }
+        }
+
+        function hideChipTip() {
+            ACTIVE_TIP_KEY = '';
+            document.getElementById('floatingTip').classList.remove('show');
+        }
+
+        /* ==================== STANDARD TOAST ENGINE ==================== */
+        function showToast(title, message = '', type = 'info', duration = 4000) {
+            const container = document.getElementById('toastContainer');
+            const icons = { success: 'check_circle', error: 'error', info: 'info', warning: 'warning' };
+            const el = document.createElement('div');
+            el.className = `toast ${type}`;
+            el.innerHTML = `
+      <span class="toast-icon"><span class="ms">${icons[type] || 'info'}</span></span>
+      <div class="toast-content">
+        <div class="toast-title">${esc(title)}</div>
+        ${message ? `<div class="toast-msg">${esc(message)}</div>` : ''}
+      </div>
+      <button class="toast-close" aria-label="Đóng"><span class="ms" style="font-size:16px;">close</span></button>
+      <div class="toast-bar-track"><div class="toast-bar-fill"></div></div>
+    `;
+            container.appendChild(el);
+            requestAnimationFrame(() => el.classList.add('show'));
+
+            const fill = el.querySelector('.toast-bar-fill');
+            let remaining = duration;
+            let lastTick = performance.now();
+            let paused = false;
+            let rafId = null;
+            let closed = false;
+
+            function dismiss() {
+                if (closed) return;
+                closed = true;
+                cancelAnimationFrame(rafId);
+                el.classList.remove('show');
+                setTimeout(() => el.remove(), 280);
+            }
+
+            function tick(now) {
+                if (!paused) {
+                    remaining -= (now - lastTick);
+                    const pct = Math.max(0, remaining / duration);
+                    fill.style.transform = `scaleX(${pct})`;
+                    if (remaining <= 0) { dismiss(); return; }
+                }
+                lastTick = now;
+                rafId = requestAnimationFrame(tick);
+            }
+
+            el.addEventListener('mouseenter', () => { paused = true; });
+            el.addEventListener('mouseleave', () => { paused = false; lastTick = performance.now(); });
+            el.querySelector('.toast-close').addEventListener('click', dismiss);
+            rafId = requestAnimationFrame(tick);
+        }
+
+        /* ==================== BOOTSTRAP ==================== */
+        window.onload = () => {
+            google.script.run
+                .withSuccessHandler(jsonStr => {
+                    DB = JSON.parse(jsonStr);
+                    document.getElementById('loadingBox').classList.add('hidden');
+                    document.getElementById('mainContent').classList.remove('hidden');
+                    initUI();
+                    if (REQUESTED_EDIT) {
+                        document.getElementById('pinModal').classList.remove('hidden');
+                        setTimeout(() => document.getElementById('pinInput').focus(), 100);
+                    }
+                })
+                .withFailureHandler(err => {
+                    document.getElementById('loadingBox').classList.add('hidden');
+                    showToast('Lỗi tải dữ liệu', err.message, 'error', 6000);
+                })
+                .getInitialData();
+        };
+
+        function buildSettingsMap() {
+            SETTINGS_MAP = {};
+            (DB.settings || []).forEach(s => { SETTINGS_MAP[s.setting_key] = s.value; });
+            if (SETTINGS_MAP.hero_title) document.getElementById('heroTitle').innerText = SETTINGS_MAP.hero_title;
+            if (SETTINGS_MAP.hero_subtitle) document.getElementById('heroSubtitle').innerText = SETTINGS_MAP.hero_subtitle;
+            if (SETTINGS_MAP.footer_text) document.getElementById('footerText').innerText = SETTINGS_MAP.footer_text;
+        }
+
+        /* ==================== CONTACT MODAL (5 KÊNH + COPY BUTTON) ==================== */
+        function getContactChannels() {
+            const email = SETTINGS_MAP.contact_email || DEFAULT_CONTACTS.email;
+            const tgUrl = SETTINGS_MAP.contact_telegram_url || DEFAULT_CONTACTS.telegram_url;
+            const fbUrl = SETTINGS_MAP.contact_facebook_url || DEFAULT_CONTACTS.facebook_url;
+            const igUrl = SETTINGS_MAP.contact_instagram_url || DEFAULT_CONTACTS.instagram_url;
+            const zaloUrl = SETTINGS_MAP.contact_zalo_url || DEFAULT_CONTACTS.zalo_url;
+
+            return [
+                {
+                    key: 'telegram', name: 'Telegram',
+                    sub: SETTINGS_MAP.contact_telegram_text || DEFAULT_CONTACTS.telegram_text,
+                    url: tgUrl, copyValue: tgUrl, icon: CHANNEL_SVGS.telegram
+                },
+                {
+                    key: 'facebook', name: 'Facebook / Messenger',
+                    sub: SETTINGS_MAP.contact_facebook_text || DEFAULT_CONTACTS.facebook_text,
+                    url: fbUrl, copyValue: fbUrl, icon: CHANNEL_SVGS.facebook
+                },
+                {
+                    key: 'instagram', name: 'Instagram',
+                    sub: SETTINGS_MAP.contact_instagram_text || DEFAULT_CONTACTS.instagram_text,
+                    url: igUrl, copyValue: igUrl, icon: CHANNEL_SVGS.instagram
+                },
+                {
+                    key: 'email', name: 'Email',
+                    sub: email,
+                    url: 'mailto:' + email, copyValue: email, icon: CHANNEL_SVGS.email
+                },
+                {
+                    key: 'zalo', name: 'Zalo',
+                    sub: SETTINGS_MAP.contact_zalo_text || DEFAULT_CONTACTS.zalo_text,
+                    url: zaloUrl, copyValue: zaloUrl, icon: CHANNEL_SVGS.zalo
+                }
+            ];
+        }
+
+        function openContactModal(contextText = '', opts = {}) {
+            const isRawMessage = Boolean(opts.rawMessage);
+            CONTACT_CONTEXT = contextText
+                ? (isRawMessage ? contextText : `Chào Đạt, mình quan tâm ${contextText}`)
+                : '';
+
+            document.getElementById('cmTitle').innerText = opts.title || 'Liên hệ d.artphan';
+            document.getElementById('cmSubtitle').innerText = opts.subtitle || 'Chọn kênh thuận tiện nhất để gửi tin nhắn cho mình';
+            document.getElementById('cmBriefBridge').classList.toggle('hidden', Boolean(opts.hideBriefBridge));
+
+            const ctxBox = document.getElementById('cmContextBox');
+            if (CONTACT_CONTEXT) {
+                document.getElementById('cmContextText').innerText = CONTACT_CONTEXT;
+                ctxBox.classList.remove('hidden');
+            } else {
+                ctxBox.classList.add('hidden');
+            }
+
+            const channels = getContactChannels();
+            document.getElementById('cmChannelList').innerHTML = channels.map(ch => {
+                const hasUrl = Boolean(ch.url && ch.url.trim() && ch.url.trim() !== '#');
+                const linkAttrs = hasUrl
+                    ? `href="${esc(ch.url)}" ${ch.key === 'email' ? '' : 'target="_blank" rel="noopener"'}`
+                    : `href="javascript:void(0)" onclick="notifyMissingChannel('${escJs(ch.name)}')"`;
+                const copyVal = ch.copyValue || '';
+                return `
+        <div class="channel-row">
+          <a class="channel-main" ${linkAttrs}>
+            <span class="channel-icon">${ch.icon}</span>
+            <div style="min-width:0;">
+              <div class="channel-name">${esc(ch.name)}</div>
+              <div class="channel-sub">${esc(ch.sub)}</div>
+            </div>
+          </a>
+          <div class="channel-actions">
+            ${copyVal ? `
+              <button type="button" class="channel-act-btn" onclick="copyChannelValue('${escJs(ch.name)}', '${escJs(copyVal)}')" title="Sao chép ${ch.key === 'email' ? 'email' : 'liên kết'}">
+                <span class="ms" style="font-size:16px;">content_copy</span>
+              </button>
+            ` : ''}
+            <a class="channel-act-btn" ${linkAttrs} title="${ch.key === 'email' ? 'Gửi email' : 'Mở trong tab mới'}">
+              <span class="ms" style="font-size:17px;">${ch.key === 'email' ? 'mail' : 'open_in_new'}</span>
+            </a>
+          </div>
+        </div>
+      `;
+            }).join('');
+
+            document.getElementById('contactModal').classList.remove('hidden');
+            syncBodyLock();
+        }
+
+        function closeContactModal() {
+            document.getElementById('contactModal').classList.add('hidden');
+            syncBodyLock();
+        }
+
+        function notifyMissingChannel(name) {
+            showToast(`Chưa gắn link ${name}`, 'Vui lòng chọn kênh khác.', 'info');
+        }
+
+        function copyTextToClipboard(text, title, msg = '') {
+            if (!text) return;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text)
+                    .then(() => showToast(title, msg, 'success'))
+                    .catch(() => fallbackCopy(text, title, msg));
+            } else {
+                fallbackCopy(text, title, msg);
+            }
+        }
+
+        function copyContactSnippet() {
+            copyTextToClipboard(CONTACT_CONTEXT, 'Đã sao chép tin nhắn mẫu', 'Bạn chỉ cần dán vào kênh liên hệ vừa mở.');
+        }
+
+        function copyChannelValue(name, value) {
+            copyTextToClipboard(value, `Đã sao chép ${name}`, value);
+        }
+
+        function fallbackCopy(text, title = 'Đã sao chép', msg = '') {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); showToast(title, msg, 'success'); } catch (e) { }
+            ta.remove();
+        }
+
+        function jumpToBriefFromContact() {
+            closeContactModal();
+            closeDrawer();
+            scrollToBrief('');
+        }
+
+        /* ==================== PIN GATE ==================== */
+        function submitPin(e) {
+            e.preventDefault();
+            const pin = document.getElementById('pinInput').value.trim();
+            const btn = document.getElementById('btnUnlock');
+            btn.disabled = true; btn.innerText = 'Đang kiểm tra...';
+
+            google.script.run
+                .withSuccessHandler(ok => {
+                    btn.disabled = false; btn.innerText = 'Mở khóa';
+                    if (ok) {
+                        UNLOCKED_PIN = pin;
+                        document.getElementById('pinModal').classList.add('hidden');
+                        document.getElementById('editBanner').classList.remove('hidden');
+                        document.body.classList.add('is-editing');
+                        SHOW_ALL_CATS = true;
+                        renderAll();
+                        showToast('Đã mở khóa Chế độ Chỉnh sửa', 'Bấm vào biểu tượng bút chì trên các thẻ để sửa trực tiếp.', 'success');
+                    } else {
+                        showToast('Sai mã PIN', 'Vui lòng kiểm tra lại mã PIN quản trị.', 'error');
+                        document.getElementById('pinInput').value = '';
+                        document.getElementById('pinInput').focus();
+                    }
+                })
+                .withFailureHandler(err => {
+                    btn.disabled = false; btn.innerText = 'Mở khóa';
+                    showToast('Lỗi xác thực', err.message, 'error');
+                })
+                .verifyPin(pin);
+        }
+
+        function closePinModal() { document.getElementById('pinModal').classList.add('hidden'); }
+        function exitEditMode() {
+            document.body.classList.remove('is-editing');
+            document.getElementById('editBanner').classList.add('hidden');
+            SHOW_ALL_CATS = false;
+            renderAll();
+            showToast('Đã chuyển sang chế độ xem khách', 'Tải lại link ?edit=1 nếu muốn tiếp tục chỉnh sửa.', 'info');
+        }
+
+        /* ==================== FILTERING LOGIC (2 TIERS) ==================== */
+        function initUI() {
+            buildSettingsMap();
+            ALL_CATS = [...new Set([
+                ...(DB.packages || []).map(p => p.category_name),
+                ...(DB.services || []).map(s => s.category_name)
+            ].filter(Boolean))];
+
+            const mapped = SLUG_MAP[INITIAL_CAT_SLUG];
+            if (mapped && ALL_CATS.includes(mapped)) {
+                ACTIVE_CAT = mapped;
+                const foundIntent = INTENTS.find(it => it.cats && it.cats.length === 1 && it.cats[0] === mapped);
+                ACTIVE_INTENT = foundIntent ? foundIntent.id : 'exact_cat';
+                FORM_SELECTED_CATS.add(mapped);
+            } else {
+                ACTIVE_CAT = ALL_CATS[0] || '';
+                ACTIVE_INTENT = 'popular';
+                if (ACTIVE_CAT) FORM_SELECTED_CATS.add(ACTIVE_CAT);
+            }
+            renderAll();
+        }
+
+        function getActiveCategoryScope() {
+            if (ACTIVE_INTENT === 'exact_cat') return [ACTIVE_CAT];
+            const intent = INTENTS.find(i => i.id === ACTIVE_INTENT);
+            if (!intent || !intent.cats) return ALL_CATS;
+            return intent.cats;
+        }
+
+        function getFilteredPackagesForTier1() {
+            const isEditing = document.body.classList.contains('is-editing');
+            if (ACTIVE_INTENT === 'exact_cat') {
+                const list = DB.packages.filter(p => p.category_name === ACTIVE_CAT);
+                return isEditing ? list : list.slice(0, 3);
+            }
+            const intent = INTENTS.find(i => i.id === ACTIVE_INTENT);
+            if (!intent || intent.id === 'popular') {
+                const scored = [...DB.packages].sort((a, b) => {
+                    const score = p => (String(p.package_name).includes('Standard') ? 2 : 0) +
+                        (p.category_name === 'Branding & Visual Identity' || p.category_name === 'E-commerce Storefront' ? 1 : 0);
+                    return score(b) - score(a);
+                });
+                const picked = [];
+                const seenCats = new Set();
+                for (const p of scored) {
+                    if (!seenCats.has(p.category_name)) { picked.push(p); seenCats.add(p.category_name); }
+                    if (picked.length === 3) break;
+                }
+                for (const p of scored) {
+                    if (picked.length >= 3) break;
+                    if (!picked.includes(p)) picked.push(p);
+                }
+                return isEditing ? DB.packages.slice(0, 6) : picked.slice(0, 3);
+            }
+            const list = DB.packages.filter(p => intent.cats.includes(p.category_name));
+            return isEditing ? list : list.slice(0, 3);
+        }
+
+        function extractMinPrice(priceStr) {
+            const s = String(priceStr || '').toLowerCase().trim();
+            if (!s || s.includes('brief') || s.includes('custom') || s.includes('liên hệ')) return Infinity;
+            const m = s.match(/(\d+(?:[.,]\d+)?)/);
+            if (!m) return Infinity;
+            if (s.includes('triệu') || s.includes('tr')) {
+                return parseFloat(m[1].replace(',', '.')) * 1000000;
+            }
+            const digits = Number(s.replace(/[^0-9]/g, ''));
+            return digits > 0 ? digits : Infinity;
+        }
+
+        /* ==================== RENDERING ==================== */
+        function renderAll() {
+            renderIntentPills();
+            renderCategoryGrid();
+            renderPackages();
+            renderTier2();
+            renderShowcase();
+            renderAddons();
+            renderFormServiceSelector();
+        }
+
+        function renderIntentPills() {
+            document.getElementById('intentPills').innerHTML = INTENTS.map(it => `
+      <button type="button" class="intent-pill ${ACTIVE_INTENT === it.id ? 'active' : ''}" onclick="selectIntent('${it.id}')">
+        <span class="ms">${it.icon}</span> ${it.label}
+      </button>
+    `).join('');
+        }
+
+        function selectIntent(intentId) {
+            ACTIVE_INTENT = intentId;
+            const intent = INTENTS.find(i => i.id === intentId);
+            if (intent && intent.cats && intent.cats.length && ALL_CATS.includes(intent.cats[0])) {
+                ACTIVE_CAT = intent.cats[0];
+            }
+            renderAll();
+        }
+
+        function toggleAllCatsGrid(forceState) {
+            SHOW_ALL_CATS = typeof forceState === 'boolean' ? forceState : !SHOW_ALL_CATS;
+            renderCategoryGrid();
+            updateTier2ChipStates();
+        }
+
+        function renderCategoryGrid() {
+            const wrap = document.getElementById('catGridWrap');
+            const shouldShow = SHOW_ALL_CATS || document.body.classList.contains('is-editing');
+            wrap.classList.toggle('hidden', !shouldShow);
+
+            document.getElementById('catGrid').innerHTML = ALL_CATS.map((c, idx) => {
+                const shw = DB.showcases.find(x => x.category_name === c);
+                const thumb = (shw && shw.image_url) || 'https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?auto=format&fit=crop&w=200&q=80';
+                const pCount = DB.packages.filter(p => p.category_name === c).length;
+                const sCount = DB.services.filter(s => s.category_name === c).length;
+                const isActive = ACTIVE_INTENT === 'exact_cat'
+                    ? (c === ACTIVE_CAT)
+                    : (ACTIVE_INTENT !== 'popular' && getActiveCategoryScope().includes(c));
+                return `
+        <button class="cat-card ${isActive ? 'active' : ''}" onclick="selectCat(${idx})">
+          <img class="cat-thumb" src="${esc(thumb)}" alt="${esc(c)}" loading="lazy" />
+          <div>
+            <div class="cat-title">${esc(c)}</div>
+            <div class="cat-sub">${pCount > 0 ? pCount + ' gói giải pháp' : sCount + ' hạng mục'}</div>
+          </div>
+        </button>
+      `;
+            }).join('');
+        }
+
+        function selectCat(idx) {
+            ACTIVE_CAT = ALL_CATS[idx];
+            ACTIVE_INTENT = 'exact_cat';
+            renderAll();
+        }
+
+        function getPkgDisplayPrice(p) {
+            const raw = String(p.base_price_vnd || '').trim();
+            if (!raw || raw.toUpperCase() === 'NEED INPUT') return FALLBACK_RANGES[p.package_id] || 'Liên hệ tư vấn';
+            if (raw.toUpperCase() === 'CUSTOM') return 'Báo giá theo Brief';
+            return /^\d+$/.test(raw.replace(/[.,\s]/g, '')) ? fmt(Number(raw.replace(/[^0-9]/g, ''))) : raw;
+        }
+
+        function getServiceDisplayPrice(s) {
+            const p = Number(String(s.my_rate_vnd || s.ref_price_vnd || '').replace(/[^0-9]/g, '')) || 0;
+            const unit = s.unit ? ` / ${s.unit}` : '';
+            return p > 0 ? `Từ ${fmt(p)}${unit}` : `Theo Brief${unit}`;
+        }
+
+        function renderPackages() {
+            const intent = INTENTS.find(i => i.id === ACTIVE_INTENT);
+            document.getElementById('pkgSectionTitle').innerText =
+                ACTIVE_INTENT === 'exact_cat' ? ACTIVE_CAT : (intent ? intent.label : 'Gói giải pháp đề xuất');
+            document.getElementById('pkgSectionSub').innerText =
+                ACTIVE_INTENT === 'exact_cat' ? 'Gói giải pháp & hạng mục thuộc danh mục này' : (intent ? intent.subtitle : '');
+
+            const pkgs = getFilteredPackagesForTier1();
+            const el = document.getElementById('packages');
+
+            if (!pkgs.length) {
+                const scopeCats = getActiveCategoryScope();
+                const srvs = DB.services.filter(s => scopeCats.includes(s.category_name));
+                el.innerHTML = `
+        <div class="cat-spotlight">
+          <div class="spotlight-head">
+            <h3>Hạng mục triển khai theo Scope</h3>
+            <span>Tư vấn & báo giá linh hoạt theo yêu cầu thực tế</span>
+          </div>
+          ${srvs.map(s => renderServiceRowHtml(s, false)).join('') || '<div style="padding:20px 0;color:var(--text-muted);font-size:13px;">Chưa có hạng mục nào trong nhóm này.</div>'}
+        </div>
+      `;
+                return;
+            }
+
+            const colClass = pkgs.length === 1 ? 'cols-1' : (pkgs.length === 2 ? 'cols-2' : '');
+            const isH = pkgs.length === 1;
+
+            el.innerHTML = `<div class="plans-grid ${colClass}">` + pkgs.map((p, idx) => {
+                const priceText = getPkgDisplayPrice(p);
+                const isFeatured = pkgs.length > 1 && (idx === 1 || String(p.package_name).includes('Standard'));
+                return `
+        <div class="plan-card ${isFeatured ? 'featured' : ''} ${isH ? 'horizontal' : ''}">
+          <div class="card-edit-tools edit-only">
+            <button class="mini-icon-btn" onclick="openPackageModal('${escJs(p.package_id)}')" title="Sửa gói"><span class="ms" style="font-size:15px;">edit</span></button>
+            <button class="mini-icon-btn del" onclick="confirmDeletePackage('${escJs(p.package_id)}')" title="Xóa gói"><span class="ms" style="font-size:15px;">delete</span></button>
+          </div>
+          <div class="plan-body">
+            <div>
+              <div class="plan-top-row">
+                <span class="tier-pill">${esc(ACTIVE_INTENT === 'popular' ? p.category_name : (isFeatured ? 'Tối ưu nhất' : (priceText.includes('Brief') ? 'May đo cao cấp' : 'Tiêu chuẩn')))}</span>
+                ${isFeatured ? '<span class="rec-badge"><span class="ms" style="font-size:15px;">bolt</span> Đề xuất</span>' : ''}
+              </div>
+              <h3 class="plan-name">${esc(p.package_name)}</h3>
+              <div class="plan-target">${esc(p.target_client || '')}</div>
+              <div class="plan-price-label">Mức đầu tư tham khảo</div>
+              <div class="plan-price nums">${esc(priceText)}</div>
+              <button class="btn-cta" onclick="openPackageDetail('${escJs(p.package_id)}')">
+                Xem quy trình & chi tiết <span class="ms arrow" style="font-size:16px;">arrow_forward</span>
+              </button>
+            </div>
+            <ul class="feat-list">${toFeatureList(p.scope_rules)}</ul>
+          </div>
+        </div>
+      `;
+            }).join('') + `</div>`;
+        }
+
+        /* ==================== TIER 2 FILTER RENDERER ==================== */
+        function selectTier2(mode) {
+            if (mode === 'all_cats') {
+                toggleAllCatsGrid();
+                if (SHOW_ALL_CATS) {
+                    document.getElementById('catGridWrap').scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+                return;
+            }
+            ACTIVE_TIER2 = (ACTIVE_TIER2 === mode) ? '' : mode;
+            renderTier2();
+        }
+
+        function updateTier2ChipStates() {
+            document.querySelectorAll('#tier2Chips .t2-chip').forEach(btn => {
+                const m = btn.dataset.mode;
+                const isOn = m === 'all_cats' ? SHOW_ALL_CATS : (m === ACTIVE_TIER2);
+                btn.classList.toggle('active', isOn);
+            });
+        }
+
+        function renderTier2() {
+            updateTier2ChipStates();
+            const box = document.getElementById('tier2Result');
+            if (!ACTIVE_TIER2) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+            box.classList.remove('hidden');
+
+            const scopeCats = getActiveCategoryScope();
+
+            if (ACTIVE_TIER2 === 'addons') {
+                let srvs = DB.services.filter(s => scopeCats.includes(s.category_name));
+                const isFallbackAll = !srvs.length;
+                if (isFallbackAll) srvs = DB.services;
+                box.innerHTML = `
+        <div style="font-size:12.5px;color:var(--text-muted);margin-bottom:8px;">
+          ${isFallbackAll ? 'Hiển thị các hạng mục lẻ phổ biến:' : `Hạng mục lẻ khớp với lựa chọn của bạn (${srvs.length} hạng mục):`}
+        </div>
+        ${srvs.slice(0, 6).map(s => renderServiceRowHtml(s, true)).join('') || '<div style="font-size:13px;color:var(--text-muted);">Chưa có dữ liệu hạng mục lẻ.</div>'}
+      `;
+                return;
+            }
+
+            if (ACTIVE_TIER2 === 'budget') {
+                let pkgCandidates = DB.packages.filter(p => scopeCats.includes(p.category_name));
+                if (pkgCandidates.length < 2) pkgCandidates = DB.packages;
+                const sortedPkgs = [...pkgCandidates]
+                    .map(p => ({ p, minPrice: extractMinPrice(getPkgDisplayPrice(p)) }))
+                    .sort((a, b) => a.minPrice - b.minPrice)
+                    .slice(0, 2);
+
+                const lowServices = [...DB.services.filter(s => scopeCats.includes(s.category_name))]
+                    .map(s => ({ s, minPrice: Number(String(s.my_rate_vnd || s.ref_price_vnd || '').replace(/[^0-9]/g, '')) || Infinity }))
+                    .filter(x => x.minPrice < Infinity)
+                    .sort((a, b) => a.minPrice - b.minPrice)
+                    .slice(0, 3);
+
+                box.innerHTML = `
+        <div style="font-size:12.5px;color:var(--text-secondary);margin-bottom:12px;">
+          Giá thiết kế được tính linh hoạt theo <strong>phạm vi công việc (Scope)</strong>. Dưới đây là các phương án tinh gọn dễ bắt đầu nhất:
+        </div>
+        ${sortedPkgs.map(({ p }) => `
+          <div class="addon-row">
+            <div>
+              <div class="addon-name">${esc(p.package_name)} <span style="font-weight:400;color:var(--text-muted);font-size:12px;">· ${esc(p.category_name)}</span></div>
+              <div class="addon-desc">${esc(p.target_client || p.scope_rules || '')}</div>
+            </div>
+            <div class="addon-price nums">${esc(getPkgDisplayPrice(p))}</div>
+            <div style="display:flex;gap:6px;">
+              <button class="btn-outline" onclick="openPackageDetail('${escJs(p.package_id)}')">Xem gói</button>
+              <button class="btn-outline" onclick="openContactModal('[Gói] ${escJs(p.package_name)}')">Liên hệ</button>
+            </div>
+          </div>
+        `).join('')}
+        ${lowServices.map(({ s }) => renderServiceRowHtml(s, true)).join('')}
+      `;
+                return;
+            }
+
+            if (ACTIVE_TIER2 === 'hybrid') {
+                box.innerHTML = `
+        <div class="hybrid-callout">
+          <div>
+            <h4>Dự án gộp nhiều hạng mục (Combo theo Scope riêng)</h4>
+            <p>Với nhu cầu kết hợp nhiều mảng cùng lúc (ví dụ: Làm lại Logo + Chuẩn hóa gian hàng Shopee + Vỏ hộp/In ấn), tôi sẽ bóc tách bảng Scope riêng để cắt bỏ hạng mục thừa và tối ưu chi phí hơn so với cộng lẻ từng gói.</p>
+          </div>
+          <div class="hybrid-actions">
+            <button type="button" class="nav-cta" onclick="scrollToBrief('')">
+              <span class="ms" style="font-size:16px;">checklist</span> Chọn nhiều hạng mục ở Form Brief
+            </button>
+            <button type="button" class="btn-outline" onclick="openContactModal('tư vấn Combo nhiều hạng mục (Scope riêng)')">
+              Liên hệ trực tiếp
+            </button>
+          </div>
+        </div>
+      `;
+            }
+        }
+
+        function renderServiceRowHtml(s, showCat) {
+            const p = Number(String(s.my_rate_vnd || s.ref_price_vnd || '').replace(/[^0-9]/g, '')) || 0;
+            return `
+      <div class="addon-row">
+        <div>
+          <div class="addon-name">${esc(s.service_name)}${showCat ? ` <span style="font-weight:400;color:var(--text-muted);font-size:12px;">· ${esc(s.category_name)}</span>` : ''}</div>
+          <div class="addon-desc">${esc(s.client_explanation || '')}</div>
+        </div>
+        <div class="addon-price nums">${p > 0 ? 'Từ ' + fmt(p) : 'Theo Brief'} <span style="font-weight:400;color:var(--text-muted);font-size:12px;">/ ${esc(s.unit)}</span></div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <button class="mini-icon-btn edit-only" onclick="openServiceModal('${escJs(s.service_id)}')" title="Sửa"><span class="ms" style="font-size:15px;">edit</span></button>
+          <button class="mini-icon-btn del edit-only" onclick="confirmDeleteService('${escJs(s.service_id)}')" title="Xóa"><span class="ms" style="font-size:15px;">delete</span></button>
+          <button class="btn-outline" onclick="openContactModal('[Thiết kế lẻ] ${escJs(s.service_name)}')">Liên hệ</button>
+        </div>
+      </div>
+    `;
+        }
+
+        function renderShowcase() {
+            const intent = INTENTS.find(i => i.id === ACTIVE_INTENT);
+            const scopeCats = getActiveCategoryScope();
+            const label = ACTIVE_INTENT === 'exact_cat' ? ACTIVE_CAT : (intent ? intent.label : ACTIVE_CAT);
+            document.getElementById('showcaseCatLabel').innerText = label;
+
+            const list = ACTIVE_INTENT === 'popular'
+                ? DB.showcases.slice(0, 3)
+                : DB.showcases.filter(x => scopeCats.includes(x.category_name));
+
+            const grid = document.getElementById('showcaseGrid');
+            if (!list.length) {
+                grid.innerHTML = `<div style="grid-column:1/-1;padding:28px;text-align:center;background:var(--surface);border:1px dashed var(--border-strong);border-radius:14px;color:var(--text-muted);font-size:13px;">Chưa có dự án Showcase cho mục ${esc(label)}.</div>`;
+                return;
+            }
+            grid.innerHTML = list.map(p => `
+      <div class="project-card">
+        <div class="card-edit-tools edit-only">
+          <button class="mini-icon-btn" onclick="openShowcaseModal('${escJs(p.showcase_id)}')" title="Sửa dự án"><span class="ms" style="font-size:15px;">edit</span></button>
+          <button class="mini-icon-btn del" onclick="confirmDeleteShowcase('${escJs(p.showcase_id)}')" title="Xóa dự án"><span class="ms" style="font-size:15px;">delete</span></button>
+        </div>
+        <img class="project-img" src="${esc(p.image_url)}" alt="${esc(p.title)}" loading="lazy" />
+        <div class="project-info">
+          <div class="project-title">${esc(p.title)}</div>
+          <p class="project-desc">${esc(p.description || '')}</p>
+        </div>
+      </div>
+    `).join('');
+        }
+
+        function renderAddons() {
+            document.getElementById('addonsContent').innerHTML = DB.services.map(s => renderServiceRowHtml(s, true)).join('');
+        }
+
+        /* ==================== FORM 2-TIER CHIPS SELECTOR ==================== */
+        function renderFormServiceSelector() {
+            TOOLTIP_DATA = {};
+
+            // Tier 1: Categories
+            const t1Html = ALL_CATS.map((cat, idx) => {
+                const pkgs = DB.packages.filter(p => p.category_name === cat);
+                const srvs = DB.services.filter(s => s.category_name === cat);
+                const isSelected = FORM_SELECTED_CATS.has(cat);
+
+                // Count selected Tier 2 items belonging to this category
+                let chosenCount = 0;
+                FORM_SELECTED_ITEMS.forEach(val => { if (val.cat === cat) chosenCount++; });
+
+                const tipKey = `cat_${idx}`;
+                TOOLTIP_DATA[tipKey] = {
+                    title: cat,
+                    price: `${pkgs.length} gói giải pháp · ${srvs.length} hạng mục lẻ`,
+                    desc: pkgs.length
+                        ? 'Gồm: ' + pkgs.map(p => p.package_name).join(', ')
+                        : (srvs.slice(0, 3).map(s => s.service_name).join(', ') || 'Triển khai theo Scope riêng')
+                };
+
+                return `
+        <div class="f-chip ${isSelected ? 'active' : ''}" onclick="toggleFormCat(${idx})">
+          <span>${esc(cat)}</span>
+          ${chosenCount > 0 ? `<span class="cnt-dot">${chosenCount}</span>` : ''}
+          <button type="button" class="chip-help"
+            onmouseenter="showChipTip(event, '${tipKey}')"
+            onmouseleave="hideChipTip()"
+            onclick="toggleChipTip(event, '${tipKey}')"
+            aria-label="Thông tin ${esc(cat)}">?</button>
+        </div>
+      `;
+            }).join('');
+            document.getElementById('formTier1Chips').innerHTML = t1Html;
+
+            // Tier 2: Packages + Services from all active Tier 1 categories
+            const activeCats = ALL_CATS.filter(c => FORM_SELECTED_CATS.has(c));
+            const t2Wrap = document.getElementById('formTier2Wrap');
+
+            if (!activeCats.length) {
+                t2Wrap.classList.add('hidden');
+            } else {
+                t2Wrap.classList.remove('hidden');
+                const items = [];
+                activeCats.forEach(cat => {
+                    DB.packages.filter(p => p.category_name === cat).forEach(p => {
+                        items.push({
+                            key: `pkg:${p.package_id}`,
+                            kind: 'Gói',
+                            name: p.package_name,
+                            cat,
+                            price: getPkgDisplayPrice(p),
+                            desc: [p.target_client, p.scope_rules].filter(Boolean).join(' — ')
+                        });
+                    });
+                    DB.services.filter(s => s.category_name === cat).forEach(s => {
+                        items.push({
+                            key: `srv:${s.service_id}`,
+                            kind: 'Lẻ',
+                            name: s.service_name,
+                            cat,
+                            price: getServiceDisplayPrice(s),
+                            desc: s.client_explanation || s.scope_notes || 'Thiết kế theo yêu cầu thực tế'
+                        });
+                    });
+                });
+
+                document.getElementById('formTier2Count').innerText = `${items.length} lựa chọn`;
+                document.getElementById('formTier2Chips').innerHTML = items.map((it, idx) => {
+                    const isSel = FORM_SELECTED_ITEMS.has(it.key);
+                    const tipKey = `item_${idx}`;
+                    TOOLTIP_DATA[tipKey] = {
+                        title: `[${it.kind}] ${it.name}`,
+                        price: it.price,
+                        desc: it.desc
+                    };
+                    return `
+          <div class="f-chip ${isSel ? 'active' : ''}" onclick="toggleFormItem('${escJs(it.key)}', '${escJs(it.kind)}', '${escJs(it.name)}', '${escJs(it.cat)}')">
+            <span class="tag-kind">${it.kind}</span>
+            <span>${esc(it.name)}</span>
+            <button type="button" class="chip-help"
+              onmouseenter="showChipTip(event, '${tipKey}')"
+              onmouseleave="hideChipTip()"
+              onclick="toggleChipTip(event, '${tipKey}')"
+              aria-label="Xem thông tin">?</button>
+          </div>
+        `;
+                }).join('') || '<span style="font-size:12px;color:var(--text-muted);">Chưa có gói/hạng mục trong nhóm đã chọn.</span>';
+            }
+
+            // Selected Summary Bar
+            const selBar = document.getElementById('formSelectedBar');
+            if (FORM_SELECTED_ITEMS.size > 0) {
+                selBar.classList.remove('hidden');
+                const pills = [];
+                FORM_SELECTED_ITEMS.forEach((val, key) => {
+                    pills.push(`
+          <span class="sel-pill">
+            <span>${esc(val.label)}</span>
+            <button type="button" onclick="removeFormItem('${escJs(key)}')" title="Bỏ chọn">×</button>
+          </span>
+        `);
+                });
+                selBar.innerHTML = `<span style="font-size:11.5px;color:var(--text-muted);font-weight:600;">Đã chọn (${FORM_SELECTED_ITEMS.size}):</span>` + pills.join('');
+            } else {
+                selBar.classList.add('hidden');
+                selBar.innerHTML = '';
+            }
+        }
+
+        function toggleFormCat(catIdx) {
+            const cat = ALL_CATS[catIdx];
+            if (!cat) return;
+            if (FORM_SELECTED_CATS.has(cat)) FORM_SELECTED_CATS.delete(cat);
+            else FORM_SELECTED_CATS.add(cat);
+            renderFormServiceSelector();
+        }
+
+        function toggleFormItem(key, kind, name, cat) {
+            if (FORM_SELECTED_ITEMS.has(key)) {
+                FORM_SELECTED_ITEMS.delete(key);
+            } else {
+                FORM_SELECTED_ITEMS.set(key, { label: `[${kind}] ${name}`, cat });
+            }
+            renderFormServiceSelector();
+        }
+
+        function removeFormItem(key) {
+            FORM_SELECTED_ITEMS.delete(key);
+            renderFormServiceSelector();
+        }
+
+        /* ==================== TIMELINE QUICK CHIPS + TIME TO TIME ==================== */
+        function toIsoDate(d) {
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${y}-${m}-${day}`;
+        }
+
+        function formatVnDate(iso) {
+            if (!iso) return '';
+            const [y, m, d] = iso.split('-');
+            return `${d}/${m}/${y}`;
+        }
+
+        function pickQuickTimeline(days, label) {
+            FORM_QUICK_TIMELINE_LABEL = label;
+            document.querySelectorAll('#timeQuickChips .tq-chip').forEach(btn => {
+                btn.classList.toggle('active', Number(btn.dataset.days) === days);
+            });
+
+            const startEl = document.getElementById('fDateStart');
+            const endEl = document.getElementById('fDateEnd');
+
+            if (days > 0) {
+                const start = new Date();
+                const end = new Date();
+                end.setDate(start.getDate() + days);
+                startEl.value = toIsoDate(start);
+                endEl.value = toIsoDate(end);
+            } else {
+                startEl.value = '';
+                endEl.value = '';
+            }
+            updateDateSummary();
+        }
+
+        function onManualDateChange() {
+            FORM_QUICK_TIMELINE_LABEL = '';
+            document.querySelectorAll('#timeQuickChips .tq-chip').forEach(btn => btn.classList.remove('active'));
+            updateDateSummary();
+        }
+
+        function getTimelineDisplayText() {
+            const s = document.getElementById('fDateStart').value;
+            const e = document.getElementById('fDateEnd').value;
+            if (s && e) {
+                const diffMs = new Date(e) - new Date(s);
+                const days = Math.round(diffMs / (1000 * 60 * 60 * 24));
+                const rangeStr = `${formatVnDate(s)} → ${formatVnDate(e)}`;
+                if (FORM_QUICK_TIMELINE_LABEL) return `${rangeStr} (${FORM_QUICK_TIMELINE_LABEL})`;
+                if (days >= 0) return `${rangeStr} (${days === 0 ? 'trong ngày' : days + ' ngày'})`;
+                return rangeStr;
+            }
+            if (s) return `Từ ${formatVnDate(s)}`;
+            if (e) return `Trước ${formatVnDate(e)}`;
+            return FORM_QUICK_TIMELINE_LABEL || '';
+        }
+
+        function updateDateSummary() {
+            const txt = getTimelineDisplayText();
+            document.getElementById('dateSummary').innerText = txt ? `Khoảng thời gian đã chọn: ${txt}` : '';
+        }
+
+        /* ==================== CLEAN EDIT MODALS ==================== */
+        function openEditModal(title, bodyHtml, onSave) {
+            document.getElementById('emTitle').innerText = title;
+            document.getElementById('emBody').innerHTML = bodyHtml;
+            CURRENT_EDIT_HANDLER = onSave;
+            document.getElementById('editModal').classList.remove('hidden');
+            syncBodyLock();
+        }
+
+        function closeEditModal() {
+            document.getElementById('editModal').classList.add('hidden');
+            CURRENT_EDIT_HANDLER = null;
+            syncBodyLock();
+        }
+
+        function handleEditSave(e) {
+            e.preventDefault();
+            if (CURRENT_EDIT_HANDLER) CURRENT_EDIT_HANDLER();
+        }
+
+        function setSavingState(saving) {
+            const btn = document.getElementById('emSaveBtn');
+            btn.disabled = saving;
+            btn.innerText = saving ? 'Đang lưu...' : 'Lưu thay đổi';
+        }
+
+        function openSiteSettingsModal() {
+            openEditModal('Sửa thông tin chung & 5 kênh liên hệ', `
+      <div class="field"><label>Tiêu đề chính (Hero Title)</label><input id="eHeroTitle" value="${esc(document.getElementById('heroTitle').innerText)}" /></div>
+      <div class="field"><label>Mô tả mở đầu</label><textarea id="eHeroSub" rows="2">${esc(document.getElementById('heroSubtitle').innerText)}</textarea></div>
+      <div class="form-grid">
+        <div class="field"><label>Link Telegram</label><input id="eTgUrl" value="${esc(SETTINGS_MAP.contact_telegram_url || DEFAULT_CONTACTS.telegram_url)}" placeholder="https://t.me/..." /></div>
+        <div class="field"><label>Mô tả Telegram</label><input id="eTgTxt" value="${esc(SETTINGS_MAP.contact_telegram_text || DEFAULT_CONTACTS.telegram_text)}" /></div>
+      </div>
+      <div class="form-grid">
+        <div class="field"><label>Link Facebook / Messenger</label><input id="eFbUrl" value="${esc(SETTINGS_MAP.contact_facebook_url || DEFAULT_CONTACTS.facebook_url)}" placeholder="https://www.facebook.com/..." /></div>
+        <div class="field"><label>Mô tả Facebook</label><input id="eFbTxt" value="${esc(SETTINGS_MAP.contact_facebook_text || DEFAULT_CONTACTS.facebook_text)}" /></div>
+      </div>
+      <div class="form-grid">
+        <div class="field"><label>Link Instagram</label><input id="eIgUrl" value="${esc(SETTINGS_MAP.contact_instagram_url || DEFAULT_CONTACTS.instagram_url)}" placeholder="https://www.instagram.com/..." /></div>
+        <div class="field"><label>Mô tả Instagram</label><input id="eIgTxt" value="${esc(SETTINGS_MAP.contact_instagram_text || DEFAULT_CONTACTS.instagram_text)}" /></div>
+      </div>
+      <div class="field"><label>Email liên hệ</label><input id="eEmail" value="${esc(SETTINGS_MAP.contact_email || DEFAULT_CONTACTS.email)}" /></div>
+      <div class="form-grid">
+        <div class="field"><label>Link Zalo</label><input id="eZaloUrl" value="${esc(SETTINGS_MAP.contact_zalo_url || DEFAULT_CONTACTS.zalo_url)}" placeholder="https://zalo.me/..." /></div>
+        <div class="field"><label>Nhãn hiển thị Zalo</label><input id="eZaloTxt" value="${esc(SETTINGS_MAP.contact_zalo_text || DEFAULT_CONTACTS.zalo_text)}" /></div>
+      </div>
+      <div class="field"><label>Dòng chân trang (Footer)</label><input id="eFooter" value="${esc(document.getElementById('footerText').innerText)}" /></div>
+    `, () => {
+                const payload = {
+                    hero_title: document.getElementById('eHeroTitle').value.trim(),
+                    hero_subtitle: document.getElementById('eHeroSub').value.trim(),
+                    contact_telegram_url: document.getElementById('eTgUrl').value.trim(),
+                    contact_telegram_text: document.getElementById('eTgTxt').value.trim(),
+                    contact_facebook_url: document.getElementById('eFbUrl').value.trim(),
+                    contact_facebook_text: document.getElementById('eFbTxt').value.trim(),
+                    contact_instagram_url: document.getElementById('eIgUrl').value.trim(),
+                    contact_instagram_text: document.getElementById('eIgTxt').value.trim(),
+                    contact_email: document.getElementById('eEmail').value.trim(),
+                    contact_zalo_url: document.getElementById('eZaloUrl').value.trim(),
+                    contact_zalo_text: document.getElementById('eZaloTxt').value.trim(),
+                    footer_text: document.getElementById('eFooter').value.trim()
+                };
+                setSavingState(true);
+                google.script.run
+                    .withSuccessHandler(() => {
+                        Object.keys(payload).forEach(k => {
+                            const ex = DB.settings.find(s => s.setting_key === k);
+                            if (ex) ex.value = payload[k]; else DB.settings.push({ setting_key: k, value: payload[k] });
+                        });
+                        buildSettingsMap();
+                        setSavingState(false); closeEditModal();
+                        showToast('Đã lưu thông tin & 5 kênh liên hệ', 'Nội dung đã được đồng bộ về Google Sheets.', 'success');
+                    })
+                    .withFailureHandler(err => { setSavingState(false); showToast('Lỗi khi lưu', err.message, 'error'); })
+                    .saveSiteSettings(UNLOCKED_PIN, JSON.stringify(payload));
+            });
+        }
+
+        function openPackageModal(pkgId) {
+            const p = pkgId ? DB.packages.find(x => x.package_id === pkgId) : { package_id: '', category_name: ACTIVE_CAT, package_name: '', target_client: '', base_price_vnd: '', scope_rules: '' };
+            openEditModal(pkgId ? 'Chỉnh sửa Gói dịch vụ' : 'Thêm Gói dịch vụ mới', `
+      <div class="field"><label>Nhóm dịch vụ</label><select id="ePkgCat">${ALL_CATS.map(c => `<option ${c === p.category_name ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div>
+      <div class="field"><label>Tên gói *</label><input id="ePkgName" required value="${esc(p.package_name)}" placeholder="VD: Standard Identity" /></div>
+      <div class="field"><label>Đối tượng phù hợp</label><input id="ePkgTarget" value="${esc(p.target_client)}" placeholder="VD: Thương hiệu đã hoạt động ổn định" /></div>
+      <div class="field"><label>Mức đầu tư tham khảo (nhập khoảng giá hoặc số)</label><input id="ePkgPrice" value="${esc(p.base_price_vnd === 'NEED INPUT' ? (FALLBACK_RANGES[p.package_id] || '') : p.base_price_vnd)}" placeholder="VD: Từ 15 – 25 triệu" /></div>
+      <div class="field"><label>Kết quả bàn giao (ngăn cách bằng dấu +)</label><textarea id="ePkgScope" rows="3" placeholder="Logo + Standard Guideline + 3 ứng dụng đồng bộ">${esc(p.scope_rules)}</textarea></div>
+    `, () => {
+                const payload = {
+                    package_id: p.package_id,
+                    category_name: document.getElementById('ePkgCat').value,
+                    package_name: document.getElementById('ePkgName').value.trim(),
+                    target_client: document.getElementById('ePkgTarget').value.trim(),
+                    base_price_vnd: document.getElementById('ePkgPrice').value.trim(),
+                    scope_rules: document.getElementById('ePkgScope').value.trim()
+                };
+                setSavingState(true);
+                google.script.run
+                    .withSuccessHandler(resStr => {
+                        const saved = JSON.parse(resStr).item;
+                        const idx = DB.packages.findIndex(x => x.package_id === saved.package_id);
+                        if (idx >= 0) DB.packages[idx] = saved; else DB.packages.push(saved);
+                        renderAll(); setSavingState(false); closeEditModal();
+                        showToast('Đã lưu gói dịch vụ', saved.package_name, 'success');
+                    })
+                    .withFailureHandler(err => { setSavingState(false); showToast('Lỗi khi lưu', err.message, 'error'); })
+                    .savePackage(UNLOCKED_PIN, JSON.stringify(payload));
+            });
+        }
+
+        function confirmDeletePackage(pkgId) {
+            if (!confirm('Xóa gói dịch vụ này khỏi Google Sheets?')) return;
+            google.script.run
+                .withSuccessHandler(() => {
+                    DB.packages = DB.packages.filter(x => x.package_id !== pkgId);
+                    renderAll();
+                    showToast('Đã xóa gói dịch vụ', '', 'warning');
+                })
+                .withFailureHandler(err => showToast('Lỗi khi xóa', err.message, 'error'))
+                .deletePackage(UNLOCKED_PIN, pkgId);
+        }
+
+        function openShowcaseModal(shwId) {
+            const s = shwId ? DB.showcases.find(x => x.showcase_id === shwId) : { showcase_id: '', category_name: ACTIVE_CAT, title: '', description: '', image_url: '' };
+            openEditModal(shwId ? 'Sửa dự án Showcase' : 'Thêm dự án Showcase', `
+      <div class="field"><label>Nhóm dịch vụ</label><select id="eShwCat">${ALL_CATS.map(c => `<option ${c === s.category_name ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div>
+      <div class="field"><label>Tên dự án *</label><input id="eShwTitle" required value="${esc(s.title)}" placeholder="VD: Triển lãm Trùng Trùng Điệp Điệp" /></div>
+      <div class="field"><label>Mô tả ngắn (1 dòng)</label><input id="eShwDesc" value="${esc(s.description)}" placeholder="VD: Nhận diện không gian & ấn phẩm triển lãm" /></div>
+      <div class="field"><label>Link ảnh minh họa (URL) *</label><input id="eShwImg" required value="${esc(s.image_url)}" placeholder="https://..." /></div>
+    `, () => {
+                const payload = {
+                    showcase_id: s.showcase_id,
+                    category_name: document.getElementById('eShwCat').value,
+                    title: document.getElementById('eShwTitle').value.trim(),
+                    description: document.getElementById('eShwDesc').value.trim(),
+                    image_url: document.getElementById('eShwImg').value.trim()
+                };
+                setSavingState(true);
+                google.script.run
+                    .withSuccessHandler(resStr => {
+                        const saved = JSON.parse(resStr).item;
+                        const idx = DB.showcases.findIndex(x => x.showcase_id === saved.showcase_id);
+                        if (idx >= 0) DB.showcases[idx] = saved; else DB.showcases.push(saved);
+                        renderAll(); setSavingState(false); closeEditModal();
+                        showToast('Đã lưu dự án Showcase', saved.title, 'success');
+                    })
+                    .withFailureHandler(err => { setSavingState(false); showToast('Lỗi khi lưu', err.message, 'error'); })
+                    .saveShowcase(UNLOCKED_PIN, JSON.stringify(payload));
+            });
+        }
+
+        function confirmDeleteShowcase(shwId) {
+            if (!confirm('Xóa dự án Showcase này?')) return;
+            google.script.run
+                .withSuccessHandler(() => {
+                    DB.showcases = DB.showcases.filter(x => x.showcase_id !== shwId);
+                    renderAll();
+                    showToast('Đã xóa dự án Showcase', '', 'warning');
+                })
+                .withFailureHandler(err => showToast('Lỗi khi xóa', err.message, 'error'))
+                .deleteShowcase(UNLOCKED_PIN, shwId);
+        }
+
+        function openServiceModal(srvId) {
+            const s = srvId ? DB.services.find(x => x.service_id === srvId) : { service_id: '', category_name: ACTIVE_CAT, service_name: '', unit: 'Mẫu', my_rate_vnd: '', client_explanation: '', scope_notes: '' };
+            openEditModal(srvId ? 'Sửa hạng mục lẻ' : 'Thêm hạng mục lẻ', `
+      <div class="field"><label>Nhóm dịch vụ</label><select id="eSrvCat">${ALL_CATS.map(c => `<option ${c === s.category_name ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div>
+      <div class="field"><label>Tên hạng mục *</label><input id="eSrvName" required value="${esc(s.service_name)}" /></div>
+      <div class="form-grid">
+        <div class="field"><label>Đơn vị</label><input id="eSrvUnit" value="${esc(s.unit)}" placeholder="Ảnh / Trang / Mẫu" /></div>
+        <div class="field"><label>Đơn giá của bạn (VND)</label><input id="eSrvRate" value="${esc(s.my_rate_vnd === 'NEED INPUT' ? '' : s.my_rate_vnd)}" placeholder="VD: 1500000" /></div>
+      </div>
+      <div class="field"><label>Giải thích cho khách</label><textarea id="eSrvDesc" rows="2">${esc(s.client_explanation)}</textarea></div>
+      <div class="field"><label>Ghi chú Scope</label><input id="eSrvScope" value="${esc(s.scope_notes || '')}" /></div>
+    `, () => {
+                const payload = {
+                    service_id: s.service_id, category_id: s.category_id || 'CAT-00',
+                    category_name: document.getElementById('eSrvCat').value,
+                    service_name: document.getElementById('eSrvName').value.trim(),
+                    unit: document.getElementById('eSrvUnit').value.trim() || 'Hạng mục',
+                    my_rate_vnd: document.getElementById('eSrvRate').value.trim(),
+                    ref_price_vnd: s.ref_price_vnd || '',
+                    client_explanation: document.getElementById('eSrvDesc').value.trim(),
+                    scope_notes: document.getElementById('eSrvScope').value.trim()
+                };
+                setSavingState(true);
+                google.script.run
+                    .withSuccessHandler(resStr => {
+                        const saved = JSON.parse(resStr).item;
+                        const idx = DB.services.findIndex(x => x.service_id === saved.service_id);
+                        if (idx >= 0) DB.services[idx] = saved; else DB.services.push(saved);
+                        renderAll(); setSavingState(false); closeEditModal();
+                        showToast('Đã lưu hạng mục lẻ', saved.service_name, 'success');
+                    })
+                    .withFailureHandler(err => { setSavingState(false); showToast('Lỗi khi lưu', err.message, 'error'); })
+                    .saveService(UNLOCKED_PIN, JSON.stringify(payload));
+            });
+        }
+
+        function confirmDeleteService(srvId) {
+            if (!confirm('Xóa hạng mục lẻ này khỏi Google Sheets?')) return;
+            google.script.run
+                .withSuccessHandler(() => {
+                    DB.services = DB.services.filter(x => x.service_id !== srvId);
+                    renderAll();
+                    showToast('Đã xóa hạng mục lẻ', '', 'warning');
+                })
+                .withFailureHandler(err => showToast('Lỗi khi xóa', err.message, 'error'))
+                .deleteService(UNLOCKED_PIN, srvId);
+        }
+
+        /* ==================== HELPERS, DRAWER & BRIEF SUBMIT ==================== */
+        function pickIcon(text) {
+            const t = text.toLowerCase();
+            if (t.includes('logo')) return 'draw';
+            if (t.includes('guideline') || t.includes('brandbook')) return 'menu_book';
+            if (t.includes('source') || t.includes('file')) return 'folder_zip';
+            if (t.includes('ứng dụng') || t.includes('stationery') || t.includes('posm')) return 'layers';
+            if (t.includes('graphic') || t.includes('direction')) return 'palette';
+            if (t.includes('kv') || t.includes('key visual')) return 'auto_awesome';
+            if (t.includes('post') || t.includes('tháng')) return 'calendar_month';
+            if (t.includes('banner') || t.includes('khung') || t.includes('adapt')) return 'view_carousel';
+            if (t.includes('out of scope') || t.includes('phức tạp')) return 'rule';
+            return 'widgets';
+        }
+
+        function toFeatureList(text) {
+            if (!text) return '';
+            return String(text).split(/\s*\+\s*|\.\s+/).map(s => s.replace(/\.$/, '').trim()).filter(Boolean)
+                .map(t => `<li><span class="feat-icon"><span class="ms">${pickIcon(t)}</span></span><span>${esc(t)}</span></li>`).join('');
+        }
+
+        function toggleAddons() {
+            const c = document.getElementById('addonsContentWrap');
+            const isHidden = c.classList.toggle('hidden');
+            document.getElementById('addonsChevron').innerText = isHidden ? 'expand_more' : 'expand_less';
+        }
+
+        function openPackageDetail(pkgId) {
+            const p = DB.packages.find(x => x.package_id === pkgId);
+            if (!p) return;
+            const priceText = getPkgDisplayPrice(p);
+            document.getElementById('dTitle').innerText = p.package_name;
+            document.getElementById('dPrice').innerText = priceText;
+            document.getElementById('dCtaBtn').onclick = () => { openContactModal(`[Gói] ${p.package_name}`); };
+            document.getElementById('dBody').innerHTML = `
+      <div class="drawer-sec"><h4>Phù hợp với ai?</h4><p style="margin:0;font-size:13.5px;color:var(--text-secondary);">${esc(p.target_client || '')}</p></div>
+      <div class="drawer-sec"><h4>Kết quả bàn giao (Deliverables)</h4><ul class="feat-list" style="border:none;margin:0;padding:0;">${toFeatureList(p.scope_rules)}</ul></div>
+      <div class="usp-note"><span class="ms" style="font-size:18px;flex-shrink:0;">folder_zip</span><span><strong>Cam kết bàn giao:</strong> Bao gồm đầy đủ Export Files, Source Files & Working Files không thu thêm phí — giúp team chủ động chỉnh sửa & nhân bản về sau.</span></div>
+      <div class="drawer-sec"><h4>Quy trình 8 bước tiêu chuẩn</h4><div class="workflow-grid">${WORKFLOW_8.map((w, i) => `<div class="wf-step"><span class="wf-num">${i + 1}</span><span>${w}</span></div>`).join('')}</div></div>
+      <div class="drawer-sec"><h4>Chính sách chỉnh sửa & Thanh toán</h4><p style="margin:0;font-size:12.5px;color:var(--text-secondary);">• Chỉnh sửa theo giai đoạn: Concept (1 vòng), Sketch (1–2 vòng), Hoàn thiện & Ứng dụng (0–1 vòng).<br/>• Thanh toán: 50% Deposit trước khi triển khai, 50% Final Payment trước khi bàn giao file hoàn chỉnh.</p></div>
+    `;
+            document.getElementById('drawerBackdrop').classList.add('open');
+            document.getElementById('detailDrawer').classList.add('open');
+            syncBodyLock();
+        }
+
+        function closeDrawer() {
+            document.getElementById('drawerBackdrop').classList.remove('open');
+            document.getElementById('detailDrawer').classList.remove('open');
+            syncBodyLock();
+        }
+
+        function scrollToBrief(customText) {
+            if (customText) document.getElementById('fCustomService').value = customText;
+            document.getElementById('briefSection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function handleBriefSubmit(e) {
+            e.preventDefault();
+
+            const selectedList = [];
+            const selectedCats = new Set();
+            FORM_SELECTED_ITEMS.forEach(v => {
+                selectedList.push(v.label);
+                selectedCats.add(v.cat);
+            });
+            const customSrv = document.getElementById('fCustomService').value.trim();
+            if (customSrv) selectedList.push(customSrv);
+
+            if (!selectedList.length) {
+                showToast('Chưa chọn hạng mục', 'Vui lòng chọn ít nhất 1 gói/hạng mục hoặc nhập nhu cầu của bạn.', 'warning');
+                return;
+            }
+
+            const btn = document.getElementById('btnSubmit');
+            btn.disabled = true;
+            btn.innerText = 'Đang lưu hồ sơ Brief...';
+
+            const payload = {
+                client_name: document.getElementById('fName').value.trim(),
+                phone_zalo: document.getElementById('fPhone').value.trim(),
+                brand_name: document.getElementById('fBrand').value.trim(),
+                email: document.getElementById('fEmail').value.trim(),
+                selected_categories: [...selectedCats].join(', ') || [...FORM_SELECTED_CATS].join(', '),
+                interested_service: selectedList.join(', '),
+                timeline_range: getTimelineDisplayText(),
+                budget: document.getElementById('fBudget').value.trim(),
+                notes: document.getElementById('fNotes').value.trim()
+            };
+
+            google.script.run
+                .withSuccessHandler(resStr => {
+                    const res = JSON.parse(resStr);
+                    btn.disabled = false;
+                    btn.innerHTML = 'Gửi thông tin để nhận tư vấn <span class="ms" style="font-size:17px;">send</span>';
+
+                    LAST_BRIEF_MESSAGE = res.message_template || buildLocalFallbackMessage(res.lead_id, payload);
+
+                    document.getElementById('briefForm').classList.add('hidden');
+                    const box = document.getElementById('briefSuccess');
+                    box.innerHTML = `
+          <div>
+            <strong>Đã lưu hồ sơ Brief thành công (${esc(res.lead_id)})!</strong><br/>
+            Cảm ơn ${esc(payload.client_name)}, chọn kênh liên hệ bên dưới để gửi tin nhắn tóm tắt đã soạn sẵn cho mình nhé.
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;">
+            <button type="button" class="nav-cta" onclick="reopenBriefContact()">
+              <span class="ms" style="font-size:16px;">forum</span> Chọn kênh gửi ngay
+            </button>
+            <button type="button" class="btn-outline" onclick="resetBriefForm()">Gửi Brief khác</button>
+          </div>
+        `;
+                    box.classList.remove('hidden');
+
+                    showToast('Đã lưu hồ sơ Brief', `Mã truy soát: ${res.lead_id}`, 'success');
+
+                    // Tự động mở Contact Modal kèm Tin nhắn mẫu chuẩn đúng các mục vừa chọn
+                    openContactModal(LAST_BRIEF_MESSAGE, {
+                        rawMessage: true,
+                        title: `Gửi Brief (${res.lead_id}) cho Đạt`,
+                        subtitle: 'Bấm "Chép tin nhắn" rồi chọn kênh bên dưới để gửi trực tiếp',
+                        hideBriefBridge: true
+                    });
+                })
+                .withFailureHandler(err => {
+                    btn.disabled = false;
+                    btn.innerHTML = 'Gửi thông tin để nhận tư vấn <span class="ms" style="font-size:17px;">send</span>';
+                    showToast('Không thể lưu yêu cầu', err.message, 'error');
+                })
+                .submitBriefRequest(JSON.stringify(payload));
+        }
+
+        function buildLocalFallbackMessage(leadId, data) {
+            const lines = [`Chào Đạt, mình vừa gửi Brief (${leadId}):`];
+            const sender = [data.client_name, data.brand_name ? `(${data.brand_name})` : ''].filter(Boolean).join(' ');
+            if (sender) lines.push(`• Khách hàng: ${sender}`);
+            if (data.interested_service) lines.push(`• Hạng mục đã chọn: ${data.interested_service}`);
+            if (data.timeline_range) lines.push(`• Thời gian dự kiến: ${data.timeline_range}`);
+            if (data.budget) lines.push(`• Ngân sách tham khảo: ${data.budget}`);
+            if (data.notes) lines.push(`• Ghi chú: ${data.notes}`);
+            return lines.join('\n');
+        }
+
+        function reopenBriefContact() {
+            openContactModal(LAST_BRIEF_MESSAGE, {
+                rawMessage: true,
+                title: 'Chọn kênh gửi Brief cho Đạt',
+                subtitle: 'Bấm "Chép tin nhắn" rồi chọn kênh thuận tiện nhất với bạn',
+                hideBriefBridge: true
+            });
+        }
+
+        function resetBriefForm() {
+            document.getElementById('briefForm').reset();
+            FORM_SELECTED_ITEMS.clear();
+            FORM_QUICK_TIMELINE_LABEL = '';
+            document.querySelectorAll('#timeQuickChips .tq-chip').forEach(b => b.classList.remove('active'));
+            document.getElementById('dateSummary').innerText = '';
+            renderFormServiceSelector();
+            document.getElementById('briefSuccess').classList.add('hidden');
+            document.getElementById('briefForm').classList.remove('hidden');
+        }
+
+        function esc(s) {
+            return String(s || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+        function escJs(s) {
+            return String(s || '')
+                .replace(/\\/g, '\\\\')
+                .replace(/'/g, "\\'")
+                .replace(/"/g, '&quot;')
+                .replace(/\r?\n/g, ' ');
+        }
+        function fmt(n) { return (Number(n) || 0).toLocaleString('vi-VN') + ' ₫'; }
+    </script>
+</body>
+
+</html>
