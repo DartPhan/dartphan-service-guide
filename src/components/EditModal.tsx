@@ -19,6 +19,7 @@ import {
   slugify,
 } from '@/lib/constants';
 import type { DbPackage, DbService, DbShowcase, DeliverableItem } from '@/lib/types';
+import IconPickerPopover, { type IconPickerState } from './IconPickerPopover';
 import type { ToastType } from './ToastContainer';
 
 export type EditModalConfig =
@@ -131,6 +132,7 @@ function EditModalForm({
   const [pkgIsFeatured, setPkgIsFeatured] = useState(() => Boolean(pkgItem?.is_featured));
   const [pkgIsPopular, setPkgIsPopular] = useState(() => Boolean(pkgItem?.is_popular));
   const [pkgStatus, setPkgStatus] = useState(() => pkgItem?.status || 'Active');
+  const [iconPicker, setIconPicker] = useState<IconPickerState | null>(null);
 
   // Service fields
   const srvItem = config.kind === 'service' ? config.item : null;
@@ -554,9 +556,25 @@ function EditModalForm({
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                   {pkgScopeItems.map((it, idx) => (
                     <div key={it.id} style={{ display: 'flex', alignItems: 'flex-start', gap: 8 }}>
-                      <span className="feat-icon" style={{ marginTop: 6 }} title={it.icon}>
+                      <button
+                        type="button"
+                        className="feat-icon feat-icon-btn"
+                        data-icon-trigger="1"
+                        style={{ marginTop: 4 }}
+                        title={`Đổi icon (${it.icon})`}
+                        aria-label="Đổi icon hạng mục"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          const rect = e.currentTarget.getBoundingClientRect();
+                          setIconPicker((prev) =>
+                            prev?.deliverableId === it.id
+                              ? null
+                              : { deliverableId: it.id, currentIcon: it.icon, anchorRect: rect }
+                          );
+                        }}
+                      >
                         <span className="ms">{it.icon}</span>
-                      </span>
+                      </button>
                       <textarea
                         rows={1}
                         value={it.text}
@@ -765,6 +783,18 @@ function EditModalForm({
           </button>
         </div>
       </form>
+
+      <IconPickerPopover
+        key={iconPicker?.deliverableId || 'modal-closed'}
+        state={iconPicker}
+        onSelect={(deliverableId, iconName) => {
+          setPkgScopeItems((prev) =>
+            prev.map((row) => (row.id === deliverableId ? { ...row, icon: iconName } : row))
+          );
+          setIconPicker(null);
+        }}
+        onClose={() => setIconPicker(null)}
+      />
     </div>
   );
 }

@@ -8,6 +8,7 @@ import {
 import type { PreproductionAddonsData } from '@/lib/types';
 import { useServiceGuide } from './AppShellContext';
 import AutoResizeTextarea from './AutoResizeTextarea';
+import IconPickerPopover, { type IconPickerState } from './IconPickerPopover';
 
 function PreproductionAddonsInner() {
   const { isEditing, settingsMap, onSavedSettings, showToast } = useServiceGuide();
@@ -19,6 +20,7 @@ function PreproductionAddonsInner() {
 
   const [draft, setDraft] = useState<PreproductionAddonsData>(savedData);
   const [saving, setSaving] = useState(false);
+  const [iconPicker, setIconPicker] = useState<IconPickerState | null>(null);
   const seqRef = useRef(1);
 
   const isDirty = isEditing && JSON.stringify(draft) !== JSON.stringify(savedData);
@@ -77,6 +79,16 @@ function PreproductionAddonsInner() {
         col.id === colId ? { ...col, title: nextTitle } : col
       ),
     }));
+  };
+
+  const updateColumnIcon = (colId: string, nextIcon: string) => {
+    setDraft((prev) => ({
+      ...prev,
+      columns: prev.columns.map((col) =>
+        col.id === colId ? { ...col, icon: nextIcon } : col
+      ),
+    }));
+    setIconPicker(null);
   };
 
   const updateItemField = (
@@ -168,11 +180,34 @@ function PreproductionAddonsInner() {
           <div className="preprod-col" key={col.id}>
             <div className="preprod-col-head">
               <div className="preprod-col-title-wrap">
-                <span className="preprod-col-icon">
-                  <span className="ms" style={{ fontSize: 17 }}>
-                    {col.icon}
+                {isEditing ? (
+                  <button
+                    type="button"
+                    className="preprod-col-icon preprod-col-icon-btn"
+                    data-icon-trigger="1"
+                    title={`Đổi icon (${col.icon})`}
+                    aria-label={`Đổi icon cột ${col.title}`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      const rect = e.currentTarget.getBoundingClientRect();
+                      setIconPicker((prev) =>
+                        prev?.deliverableId === col.id
+                          ? null
+                          : { deliverableId: col.id, currentIcon: col.icon, anchorRect: rect }
+                      );
+                    }}
+                  >
+                    <span className="ms" style={{ fontSize: 17 }}>
+                      {col.icon}
+                    </span>
+                  </button>
+                ) : (
+                  <span className="preprod-col-icon">
+                    <span className="ms" style={{ fontSize: 17 }}>
+                      {col.icon}
+                    </span>
                   </span>
-                </span>
+                )}
                 {isEditing ? (
                   <AutoResizeTextarea
                     className="preprod-col-title"
@@ -311,6 +346,13 @@ function PreproductionAddonsInner() {
           </div>
         </div>
       ) : null}
+
+      <IconPickerPopover
+        key={iconPicker?.deliverableId || 'preprod-closed'}
+        state={iconPicker}
+        onSelect={updateColumnIcon}
+        onClose={() => setIconPicker(null)}
+      />
     </section>
   );
 }

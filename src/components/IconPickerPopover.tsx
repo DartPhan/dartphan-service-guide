@@ -2,12 +2,26 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { DESIGN_ICONS_PRESET } from '@/lib/constants';
+import {
+  DESIGN_ICON_CATALOG,
+  ICON_CATEGORIES,
+  type IconCatalogEntry,
+  type IconCategoryId,
+} from '@/lib/constants';
 
 export interface IconPickerState {
   deliverableId: string;
   currentIcon: string;
   anchorRect: DOMRect;
+}
+
+function normalizeSearchText(val: string): string {
+  return String(val || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[đĐ]/g, 'd')
+    .toLowerCase()
+    .trim();
 }
 
 export default function IconPickerPopover({
@@ -22,8 +36,28 @@ export default function IconPickerPopover({
   const popoverRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [query, setQuery] = useState('');
+  const [activeCategory, setActiveCategory] = useState<IconCategoryId>('all');
+  const [hoveredEntry, setHoveredEntry] = useState<IconCatalogEntry | null>(null);
 
-  // Reset search query when target deliverable changes (via key on inner content)
+  const normalizedQuery = normalizeSearchText(query);
+  const ligatureQuery = query.trim().toLowerCase().replace(/\s+/g, '_');
+
+  const filteredIcons = useMemo(() => {
+    const byCategory =
+      activeCategory === 'all'
+        ? DESIGN_ICON_CATALOG
+        : DESIGN_ICON_CATALOG.filter((item) => item.category === activeCategory);
+
+    if (!normalizedQuery) return byCategory;
+
+    const words = normalizedQuery.split(/\s+/).filter(Boolean);
+    return byCategory.filter((item) => {
+      const haystack = `${item.name.replace(/_/g, ' ')} ${item.name} ${normalizeSearchText(item.label)} ${item.keywords}`;
+      return words.every((w) => haystack.includes(w));
+    });
+  }, [activeCategory, normalizedQuery]);
+
+  // Position & clamp popover inside viewport bounds
   useLayoutEffect(() => {
     const el = popoverRef.current;
     if (!state || !el) return;
@@ -48,7 +82,7 @@ export default function IconPickerPopover({
 
     el.style.left = `${left}px`;
     el.style.top = `${top}px`;
-  }, [state]);
+  }, [state, activeCategory, filteredIcons.length]);
 
   useEffect(() => {
     if (!state) return;
@@ -80,17 +114,18 @@ export default function IconPickerPopover({
     };
   }, [onClose, state]);
 
-  const normalizedQuery = query.trim().toLowerCase().replace(/\s+/g, '_');
-
-  const filteredIcons = useMemo(() => {
-    if (!normalizedQuery) return DESIGN_ICONS_PRESET;
-    return DESIGN_ICONS_PRESET.filter((ic) => ic.includes(normalizedQuery));
-  }, [normalizedQuery]);
-
   if (!state || typeof document === 'undefined') return null;
 
+  const isExactLigatureInput = /^[a-z0-9_]+$/.test(ligatureQuery);
   const customCandidate =
-    normalizedQuery && !DESIGN_ICONS_PRESET.includes(normalizedQuery) ? normalizedQuery : '';
+    isExactLigatureInput && !DESIGN_ICON_CATALOG.some((ic) => ic.name === ligatureQuery)
+      ? ligatureQuery
+      : '';
+
+  const activeEntry =
+    hoveredEntry ||
+    DESIGN_ICON_CATALOG.find((ic) => ic.name === state.currentIcon) ||
+    null;
 
   return createPortal(
     <div
@@ -103,7 +138,10 @@ export default function IconPickerPopover({
       <div className="icon-picker-search-row">
         <span className="icon-picker-preview" title="Xem trước icon">
           <span className="ms" style={{ fontSize: 18 }}>
-            {normalizedQuery || state.currentIcon || 'widgets'}
+            {hoveredEntry?.name ||
+              (isExactLigatureInput ? ligatureQuery : '') ||
+              state.currentIcon ||
+              'widgets'}
           </span>
         </span>
         <input
@@ -113,13 +151,36 @@ export default function IconPickerPopover({
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === 'Enter' && normalizedQuery) {
-              e.preventDefault();
-              onSelect(state.deliverableId, normalizedQuery);
+            if (e.key === 'Enter') {
+              if (filteredIcons.length > 0 && normalizedQuery && !customCandidate) {
+                e.preventDefault();
+                onSelect(state.deliverableId, filteredIcons[0].name);
+              } else if (customCandidate) {
+                e.preventDefault();
+                onSelect(state.deliverableId, customCandidate);
+              }
             }
           }}
-          placeholder="Tìm hoặc nhập tên icon..."
+          placeholder="Tìm (logo, màu, sàn, sale, 3d, ngày...)"
         />
+      </div>
+
+      <div className="icon-picker-tabs" role="tablist" aria-label="Nhóm biểu tượng">
+        {ICON_CATEGORIES.map((cat) => {
+          const selected = activeCategory === cat.id;
+          return (
+            <button
+              key={cat.id}
+              type="button"
+              role="tab"
+              aria-selected={selected}
+              className={`icon-picker-tab${selected ? ' active' : ''}`}
+              onClick={() => setActiveCategory(cat.id)}
+            >
+              {cat.label}
+            </button>
+          );
+        })}
       </div>
 
       {customCandidate ? (
@@ -132,32 +193,47 @@ export default function IconPickerPopover({
             {customCandidate}
           </span>
           <span>
-            Dùng icon <strong>&ldquo;{customCandidate}&rdquo;</strong>
+            Dùng tên icon Google: <strong>&ldquo;{customCandidate}&rdquo;</strong>
           </span>
         </button>
       ) : null}
 
       <div className="icon-picker-grid">
-        {filteredIcons.map((iconName) => {
-          const isActive = iconName === state.currentIcon;
+        {filteredIcons.map((entry) => {
+          const isActive = entry.name === state.currentIcon;
           return (
             <button
-              key={iconName}
+              key={entry.name}
               type="button"
               className={`icon-picker-cell${isActive ? ' active' : ''}`}
-              onClick={() => onSelect(state.deliverableId, iconName)}
-              title={iconName}
-              aria-label={iconName}
+              onClick={() => onSelect(state.deliverableId, entry.name)}
+              onMouseEnter={() => setHoveredEntry(entry)}
+              onMouseLeave={() => setHoveredEntry(null)}
+              title={`${entry.label} (${entry.name})`}
+              aria-label={`${entry.label} (${entry.name})`}
             >
               <span className="ms" style={{ fontSize: 18 }}>
-                {iconName}
+                {entry.name}
               </span>
             </button>
           );
         })}
         {!filteredIcons.length && !customCandidate ? (
-          <div className="icon-picker-empty">Không có trong danh sách gợi ý</div>
+          <div className="icon-picker-empty">
+            Không khớp gợi ý. Bạn có thể gõ tên Material Symbol tiếng Anh (vd: verified_user).
+          </div>
         ) : null}
+      </div>
+
+      <div className="icon-picker-footer">
+        <span className="icon-picker-footer-label">
+          {activeEntry ? activeEntry.label : 'Chọn biểu tượng'}
+        </span>
+        <span className="icon-picker-footer-meta">
+          {hoveredEntry
+            ? hoveredEntry.name
+            : `${filteredIcons.length} biểu tượng`}
+        </span>
       </div>
     </div>,
     document.body

@@ -2994,7 +2994,7 @@ a.bento-tag:hover {
 .icon-picker-popover {
     position: fixed;
     z-index: 90;
-    width: 288px;
+    width: 332px;
     max-width: calc(100vw - 24px);
     background: var(--surface);
     border: 1px solid var(--border-strong);
@@ -3002,6 +3002,44 @@ a.bento-tag:hover {
     padding: 10px;
     box-shadow: var(--shadow-lg);
     animation: modalIn 0.16s var(--ease);
+}
+
+.icon-picker-tabs {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 8px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+}
+
+.icon-picker-tabs::-webkit-scrollbar {
+    display: none;
+}
+
+.icon-picker-tab {
+    flex-shrink: 0;
+    padding: 4px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text-secondary);
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.14s;
+}
+
+.icon-picker-tab:hover {
+    border-color: var(--border-strong);
+    color: var(--text);
+}
+
+.icon-picker-tab.active {
+    background: var(--text);
+    border-color: var(--text);
+    color: #fff;
 }
 
 .icon-picker-search-row {
@@ -3092,6 +3130,34 @@ a.bento-tag:hover {
     padding: 12px;
     text-align: center;
     font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.45;
+}
+
+.icon-picker-footer {
+    margin-top: 8px;
+    padding-top: 7px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--text-muted);
+}
+
+.icon-picker-footer-label {
+    color: var(--text-secondary);
+    font-weight: 500;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.icon-picker-footer-meta {
+    flex-shrink: 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 10.5px;
     color: var(--text-muted);
 }
 
@@ -3532,6 +3598,18 @@ body.is-editing .plan-card:hover {
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
+    border: 1px solid transparent;
+}
+
+.preprod-col-icon-btn {
+    cursor: pointer;
+    border: 1px dashed var(--border-strong);
+    transition: all 0.14s;
+}
+
+.preprod-col-icon-btn:hover {
+    background: #fff;
+    border-color: var(--text);
 }
 
 .preprod-col-title {
